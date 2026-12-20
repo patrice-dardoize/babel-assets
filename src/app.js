@@ -6,6 +6,7 @@ import {
   STORAGE_KEYS
 } from './config.js';
 import { renderQrSvg } from './core/qr.js';
+import { SUPPORTED_LANGUAGES, getLang, setLang, t } from './i18n/index.js';
 import {
   addItemToCategory,
   createCategory,
@@ -53,8 +54,9 @@ const state = {
   activeView: 'category', // 'category' | 'api' | 'settings'
   activeCategoryId: 'wallpapers',
   settingsTab: 'appearance', // 'appearance' | 'install' | 'about'
+  openDropdown: null, // 'lang' | null
   searchQuery: '',
-  sidebarOpen: window.innerWidth > 820,
+  mobileMenuOpen: false,
   previewBackdropUrl: null,
   deferredInstallPrompt: null,
   appearance: loadAppearanceSettings(),
@@ -65,8 +67,11 @@ const els = {
   appContainer: document.getElementById('app-container'),
   topbar: document.getElementById('app-topbar'),
   backdrop: document.getElementById('app-backdrop'),
+  lblBrandSubtitle: document.getElementById('lbl-brand-subtitle'),
   btnResetBackdrop: document.getElementById('btn-reset-backdrop'),
+  lblResetBackdrop: document.getElementById('lbl-reset-backdrop'),
   btnToggleSidebar: document.getElementById('btn-toggle-sidebar'),
+  btnNavCollapse: document.getElementById('btn-nav-collapse'),
   btnRefresh: document.getElementById('btn-refresh'),
   btnThemeToggle: document.getElementById('btn-theme-toggle'),
   themeIconSun: document.getElementById('theme-icon-sun'),
@@ -80,6 +85,13 @@ const els = {
   btnAddCategory: document.getElementById('btn-add-category'),
   navBtnApi: document.getElementById('nav-btn-api'),
   navSettings: document.getElementById('nav-settings'),
+  lblNavCategories: document.getElementById('lbl-nav-categories'),
+  lblNavDev: document.getElementById('lbl-nav-dev'),
+  lblNavApi: document.getElementById('lbl-nav-api'),
+  lblNavSettings: document.getElementById('lbl-nav-settings'),
+  lblNavAppearance: document.getElementById('lbl-nav-appearance'),
+  lblNavInstall: document.getElementById('lbl-nav-install'),
+  lblNavAbout: document.getElementById('lbl-nav-about'),
   viewContent: document.getElementById('view-content'),
   modalBackdrop: document.getElementById('modal-backdrop'),
   modalDialog: document.getElementById('modal-dialog'),
@@ -101,6 +113,10 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function isMobileViewport() {
+  return window.innerWidth <= 820;
+}
+
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
@@ -116,9 +132,9 @@ function showToast(message, type = 'info') {
 async function copyText(text, label = 'URL') {
   try {
     await navigator.clipboard.writeText(text);
-    showToast(`${label} copié dans le presse-papiers`, 'success');
+    showToast(t('toastCopied', { label }), 'success');
   } catch {
-    showToast('Impossible de copier dans le presse-papiers', 'error');
+    showToast(t('toastCopyError'), 'error');
   }
 }
 
@@ -136,7 +152,7 @@ function detectPlatform() {
   if (/Windows/i.test(ua)) return 'Windows';
   if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
   if (/Linux/i.test(ua)) return 'Linux';
-  return 'Autre';
+  return t('platformOther');
 }
 
 function supportsWebpEncoding() {
@@ -150,7 +166,7 @@ function supportsWebpEncoding() {
   }
 }
 
-/* ---------- Appearance & Theme Engine (Babel Echo / Babel Hub parity) ---------- */
+/* ---------- Appearance, Language & Theme Engine ---------- */
 
 function loadAppearanceSettings() {
   try {
@@ -160,7 +176,6 @@ function loadAppearanceSettings() {
     }
   } catch { /* ignore */ }
 
-  // Migrate legacy theme key if present
   const legacyTheme = localStorage.getItem(STORAGE_KEYS.theme);
   return {
     ...DEFAULT_APPEARANCE,
@@ -172,7 +187,7 @@ function saveAppearanceSettings() {
   try {
     localStorage.setItem(STORAGE_KEYS.appearance, JSON.stringify(state.appearance));
   } catch {
-    showToast('Impossible d\'enregistrer le fond personnalisé (image trop lourde)', 'error');
+    showToast(t('toastCustomWpTooBig'), 'error');
   }
 }
 
@@ -194,7 +209,33 @@ function getAssetWallpaperUrl(wpId) {
   return getDisplayImageUrl('wallpapers', item, 'fullhd') || getDisplayImageUrl('wallpapers', item, '4k');
 }
 
+function syncStaticLabels() {
+  if (els.lblBrandSubtitle) els.lblBrandSubtitle.textContent = t('appSubtitle');
+  if (els.lblResetBackdrop) els.lblResetBackdrop.textContent = t('resetBackdrop');
+  if (els.btnRefresh) els.btnRefresh.title = t('refreshCatalog');
+  if (els.btnThemeToggle) els.btnThemeToggle.title = t('toggleTheme');
+  if (els.btnGithubSettings) els.btnGithubSettings.title = t('githubConfigureTitle');
+  if (els.btnAddCategory) els.btnAddCategory.title = t('addCategoryTitle');
+  if (els.lblNavCategories) els.lblNavCategories.textContent = t('navCategories');
+  if (els.lblNavDev) els.lblNavDev.textContent = t('navDeveloper');
+  if (els.lblNavApi) els.lblNavApi.textContent = t('navApiEndpoints');
+  if (els.navBtnApi) els.navBtnApi.title = t('navApiEndpoints');
+  if (els.lblNavSettings) els.lblNavSettings.textContent = t('navSettings');
+  if (els.lblNavAppearance) els.lblNavAppearance.textContent = t('navAppearance');
+  if (els.lblNavInstall) els.lblNavInstall.textContent = t('navInstall');
+  if (els.lblNavAbout) els.lblNavAbout.textContent = t('navAbout');
+
+  els.navSettings?.querySelector('[data-settings-tab="appearance"]')?.setAttribute('title', t('navAppearance'));
+  els.navSettings?.querySelector('[data-settings-tab="install"]')?.setAttribute('title', t('navInstall'));
+  els.navSettings?.querySelector('[data-settings-tab="about"]')?.setAttribute('title', t('navAbout'));
+
+  syncGitHubStatus();
+  syncSidebar();
+}
+
 function applyThemeAndAppearance() {
+  setLang(state.appearance.lang || 'auto');
+
   const root = document.documentElement;
   const theme = resolveThemeSetting(state.appearance.theme);
   const isClassic = state.appearance.uiStyle === 'classic';
@@ -205,12 +246,10 @@ function applyThemeAndAppearance() {
   root.setAttribute('data-ui-style', isClassic ? 'classic' : 'modern');
   root.setAttribute('data-accent', accentKey);
 
-  // Sync topbar theme icon
   const isLight = theme === 'light';
   els.themeIconSun.classList.toggle('hidden', !isLight);
   els.themeIconMoon.classList.toggle('hidden', isLight);
 
-  // Dynamic accent tokens
   root.style.setProperty('--accent-hex', acc.hex);
   root.style.setProperty('--accent-soft', acc.soft);
   root.style.setProperty('--accent-soft-light', acc.softLight);
@@ -221,7 +260,6 @@ function applyThemeAndAppearance() {
   root.style.setProperty('--accent-ring', acc.ring);
   root.style.setProperty('--accent-grad', acc.grad);
 
-  // Interface zoom (85%..120%)
   const zoom = Math.max(85, Math.min(120, Number(state.appearance.uiZoom) || 100));
   root.style.setProperty('--ui-zoom-scale', String(zoom / 100));
   if (els.appContainer) els.appContainer.style.zoom = `${zoom}%`;
@@ -229,7 +267,6 @@ function applyThemeAndAppearance() {
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f1f5f9' : '#0f172a');
 
-  // Clear previous wallpaper classes & inline styles
   const builtinClasses = BUILTIN_WALLPAPERS.map((w) => w.cls);
   [els.backdrop, els.topbar].forEach((el) => {
     if (!el) return;
@@ -279,6 +316,7 @@ function applyThemeAndAppearance() {
   }
 
   els.btnResetBackdrop.classList.toggle('hidden', !state.previewBackdropUrl);
+  syncStaticLabels();
 }
 
 function setLiveBackdrop(imageUrl) {
@@ -286,19 +324,31 @@ function setLiveBackdrop(imageUrl) {
   applyThemeAndAppearance();
 }
 
-/* ---------- Sidebar & GitHub Status ---------- */
+/* ---------- Sidebar Rail (Desktop) & Drawer (Mobile) ---------- */
 
 function syncSidebar() {
-  const isMobile = window.innerWidth <= 820;
-  els.leftNav.classList.toggle('collapsed', !state.sidebarOpen);
-  els.btnToggleSidebar.setAttribute('aria-expanded', String(state.sidebarOpen));
-  els.sidebarScrim.classList.toggle('hidden', !(isMobile && state.sidebarOpen));
+  const mobile = isMobileViewport();
+  const collapsed = Boolean(state.appearance.navCollapsed);
+
+  els.leftNav.classList.toggle('collapsed', !mobile && collapsed);
+  els.leftNav.classList.toggle('mobile-open', mobile && state.mobileMenuOpen);
+  els.sidebarScrim.classList.toggle('hidden', !(mobile && state.mobileMenuOpen));
+
+  if (els.btnNavCollapse) {
+    els.btnNavCollapse.textContent = collapsed ? '»' : '«';
+    els.btnNavCollapse.title = collapsed ? t('navExpand') : t('navCollapse');
+  }
+
+  els.btnToggleSidebar.setAttribute('aria-expanded', String(mobile ? state.mobileMenuOpen : !collapsed));
+  els.btnToggleSidebar.title = mobile
+    ? (state.mobileMenuOpen ? t('navCollapse') : t('navExpand'))
+    : (collapsed ? t('navExpand') : t('navCollapse'));
 }
 
 function syncGitHubStatus() {
   const connected = isGitHubConfigured();
   els.githubStatusDot.classList.toggle('connected', connected);
-  els.githubStatusLabel.textContent = connected ? 'GitHub Connected' : 'Read-only';
+  els.githubStatusLabel.textContent = connected ? t('githubConnected') : t('githubReadOnly');
 }
 
 /* ---------- Data Loading ---------- */
@@ -315,7 +365,6 @@ async function loadCatalog({ preferLive = false } = {}) {
       state.activeCategoryId = categories[0].id;
     }
 
-    // Always load wallpapers category too so Appearance screen can display live wallpapers
     const toFetch = new Set();
     if (state.activeCategoryId && categories.some((c) => c.id === state.activeCategoryId)) {
       toFetch.add(state.activeCategoryId);
@@ -345,9 +394,10 @@ async function selectCategory(categoryId) {
   state.activeView = 'category';
   state.activeCategoryId = categoryId;
   state.searchQuery = '';
+  state.openDropdown = null;
 
-  if (window.innerWidth <= 820) {
-    state.sidebarOpen = false;
+  if (isMobileViewport()) {
+    state.mobileMenuOpen = false;
     syncSidebar();
   }
 
@@ -372,9 +422,10 @@ async function selectCategory(categoryId) {
 function selectSettingsTab(tabId) {
   state.activeView = 'settings';
   state.settingsTab = tabId;
+  state.openDropdown = null;
 
-  if (window.innerWidth <= 820) {
-    state.sidebarOpen = false;
+  if (isMobileViewport()) {
+    state.mobileMenuOpen = false;
     syncSidebar();
   }
 
@@ -390,18 +441,19 @@ function renderSidebar() {
 
   if (categories.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'form-hint';
+    empty.className = 'form-hint nav-label';
     empty.style.padding = '8px';
-    empty.textContent = 'No categories yet.';
+    empty.textContent = t('noCategoriesYet');
     els.navCategories.appendChild(empty);
   } else {
     for (const cat of categories) {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.title = `${cat.name} (${cat.itemCount ?? 0})`;
       btn.className = `nav-item${state.activeView === 'category' && state.activeCategoryId === cat.id ? ' active' : ''}`;
       btn.innerHTML = `
         <span class="nav-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"/>
             <circle cx="8.5" cy="8.5" r="1.5"/>
             <polyline points="21 15 16 10 5 21"/>
@@ -440,8 +492,8 @@ function renderMainView() {
   if (state.loading && !catDoc) {
     els.viewContent.innerHTML = `
       <div class="glass-panel empty-state">
-        <h3>Loading assets...</h3>
-        <p>Fetching category manifest from Babel Assets.</p>
+        <h3>${escapeHtml(t('loadingAssets'))}</h3>
+        <p>${escapeHtml(t('loadingAssetsSub'))}</p>
       </div>
     `;
     return;
@@ -450,9 +502,9 @@ function renderMainView() {
   if (!catSummary || !catDoc) {
     els.viewContent.innerHTML = `
       <div class="glass-panel empty-state">
-        <h3>No Category Selected</h3>
-        <p>Select a category from the sidebar or create a new one to start hosting assets.</p>
-        <button id="btn-empty-add-cat" class="glass-btn glass-btn-primary" type="button">+ Add Category</button>
+        <h3>${escapeHtml(t('noCategorySelected'))}</h3>
+        <p>${escapeHtml(t('noCategorySelectedSub'))}</p>
+        <button id="btn-empty-add-cat" class="glass-btn glass-btn-primary" type="button">${escapeHtml(t('btnAddCategory'))}</button>
       </div>
     `;
     document.getElementById('btn-empty-add-cat')?.addEventListener('click', openAddCategoryModal);
@@ -465,15 +517,17 @@ function renderMainView() {
     ? allItems.filter((it) => it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q))
     : allItems;
 
+  const itemCountLabel = `${allItems.length} ${allItems.length === 1 ? t('itemSingular') : t('itemPlural')}`;
+
   els.viewContent.innerHTML = `
     <section class="glass-panel view-header">
       <div class="view-header-info">
         <div class="view-title-row">
           <h1 class="view-title">${escapeHtml(catSummary.name)}</h1>
-          <span class="view-badge">${allItems.length} ${allItems.length === 1 ? 'item' : 'items'}</span>
+          <span class="view-badge">${escapeHtml(itemCountLabel)}</span>
           <span class="view-badge mono">${escapeHtml(catSummary.id)}</span>
         </div>
-        <p class="view-description">${escapeHtml(catSummary.description || 'Shared media assets hosted on GitHub Pages.')}</p>
+        <p class="view-description">${escapeHtml(catSummary.description || t('defaultCategoryDesc'))}</p>
       </div>
 
       <div class="view-header-actions">
@@ -482,13 +536,13 @@ function renderMainView() {
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input id="input-search" class="glass-input" type="search" placeholder="Filter items..." value="${escapeHtml(state.searchQuery)}" />
+          <input id="input-search" class="glass-input" type="search" placeholder="${escapeHtml(t('filterPlaceholder'))}" value="${escapeHtml(state.searchQuery)}" />
         </div>
-        <button id="btn-copy-cat-api" class="glass-btn" type="button" title="Copy JSON API URL for this category">
-          <span>Copy API URL</span>
+        <button id="btn-copy-cat-api" class="glass-btn" type="button" title="${escapeHtml(t('copyApiUrl'))}">
+          <span>${escapeHtml(t('copyApiUrl'))}</span>
         </button>
         <button id="btn-add-item" class="glass-btn glass-btn-primary" type="button">
-          <span>+ Add Item</span>
+          <span>${escapeHtml(t('btnAddItem'))}</span>
         </button>
       </div>
     </section>
@@ -503,7 +557,7 @@ function renderMainView() {
   });
 
   document.getElementById('btn-copy-cat-api')?.addEventListener('click', () => {
-    copyText(catSummary.endpoint, 'Category API URL');
+    copyText(catSummary.endpoint, t('copyApiUrl'));
   });
 
   document.getElementById('btn-add-item')?.addEventListener('click', () => {
@@ -526,11 +580,9 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
   if (items.length === 0) {
     wrap.innerHTML = `
       <div class="glass-panel empty-state">
-        <h3>${allItems.length === 0 ? 'This category is empty' : 'No matching items'}</h3>
-        <p>${allItems.length === 0
-          ? 'Upload an image to automatically generate 4K, FullHD and Thumbnail WebP variants.'
-          : 'Try another search term.'}</p>
-        ${allItems.length === 0 ? '<button id="btn-empty-add-item" class="glass-btn glass-btn-primary" type="button">+ Add First Item</button>' : ''}
+        <h3>${escapeHtml(allItems.length === 0 ? t('emptyCategoryTitle') : t('noMatchingItems'))}</h3>
+        <p>${escapeHtml(allItems.length === 0 ? t('emptyCategorySub') : t('noMatchingItemsSub'))}</p>
+        ${allItems.length === 0 ? `<button id="btn-empty-add-item" class="glass-btn glass-btn-primary" type="button">${escapeHtml(t('btnAddFirstItem'))}</button>` : ''}
       </div>
     `;
     document.getElementById('btn-empty-add-item')?.addEventListener('click', () => openAddItemModal(categoryId));
@@ -558,8 +610,8 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
               ${info.sizeBytes ? `<span class="dim-size">${formatBytes(info.sizeBytes)}</span>` : ''}
             </div>
             <div class="dim-actions">
-              <button class="mini-action-btn" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(item.name)} (${d.label})" type="button">Copy</button>
-              <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">Open</a>
+              <button class="mini-action-btn" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(item.name)} (${d.label})" type="button">${escapeHtml(t('btnCopy'))}</button>
+              <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">${escapeHtml(t('btnOpen'))}</a>
             </div>
           </div>
         `;
@@ -570,8 +622,8 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
       <div class="asset-thumb-wrap" data-preview-item="${escapeHtml(item.id)}">
         <img class="asset-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" />
         <div class="asset-thumb-overlay">
-          <span class="mini-action-btn">Preview</span>
-          <button class="mini-action-btn" data-try-backdrop="${escapeHtml(item.id)}" type="button">Try as Backdrop</button>
+          <span class="mini-action-btn">${escapeHtml(t('btnPreview'))}</span>
+          <button class="mini-action-btn" data-try-backdrop="${escapeHtml(item.id)}" type="button">${escapeHtml(t('btnTryBackdrop'))}</button>
         </div>
       </div>
       <div class="asset-body">
@@ -581,8 +633,8 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
             <div class="asset-id mono">${escapeHtml(item.id)}</div>
           </div>
           ${isGitHubConfigured() ? `
-            <button class="mini-action-btn" data-delete-item="${escapeHtml(item.id)}" title="Delete item from GitHub" type="button" style="color:var(--accent-rose)">
-              Delete
+            <button class="mini-action-btn" data-delete-item="${escapeHtml(item.id)}" type="button" style="color:var(--accent-rose)">
+              ${escapeHtml(t('btnDelete'))}
             </button>
           ` : ''}
         </div>
@@ -603,7 +655,7 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
       e.stopPropagation();
       const fullUrl = getDisplayImageUrl(categoryId, item, 'fullhd') || getDisplayImageUrl(categoryId, item, '4k');
       setLiveBackdrop(fullUrl);
-      showToast(`Aperçu de "${item.name}" en fond d'écran`, 'success');
+      showToast(t('toastPreviewWp', { name: item.name }), 'success');
     });
 
     card.querySelector('[data-preview-item]')?.addEventListener('click', () => {
@@ -640,6 +692,13 @@ function renderAppearanceScreen() {
   const curViewMode = state.appearance.viewMode || 'cards';
   const curAccent = resolveAccentKey(state.appearance.accent);
   const curZoom = Math.max(85, Math.min(120, Number(state.appearance.uiZoom) || 100));
+  const curLangSetting = state.appearance.lang || 'auto';
+
+  const langOpts = [
+    ['auto', `${t('langAuto')} (${getLang().toUpperCase()})`],
+    ...SUPPORTED_LANGUAGES.map((l) => [l.code, l.label])
+  ];
+  const curLangLbl = (langOpts.find((x) => x[0] === curLangSetting) || langOpts[0])[1];
 
   const renderTileBtn = ({ active, attr, val, icon, label, title = '' }) => `
     <button type="button" class="appearance-tile-btn ${active ? 'active' : ''}" data-${attr}="${escapeHtml(val)}"${title ? ` title="${escapeHtml(title)}"` : ''}>
@@ -648,18 +707,16 @@ function renderAppearanceScreen() {
     </button>
   `;
 
-  // Built-in Babel gradient wallpapers
   const builtinCards = BUILTIN_WALLPAPERS.map((w) => {
     const isAct = !state.appearance.customWallpaper && state.appearance.wallpaper === w.id;
     return `
       <button type="button" class="wp-card ${isAct ? 'active' : ''}" data-wp="${escapeHtml(w.id)}">
         <div class="wp-card-thumb ${escapeHtml(w.cls)}"></div>
-        <div class="wp-card-cap">${escapeHtml(w.label)}</div>
+        <div class="wp-card-cap">${escapeHtml(t(w.labelKey))}</div>
       </button>
     `;
   }).join('');
 
-  // Dynamic wallpapers hosted by Babel Assets itself
   const hostedWallpapers = state.categoryCache.get('wallpapers')?.items || [];
   const hostedCards = hostedWallpapers.map((item) => {
     const wpId = `asset:${item.id}`;
@@ -681,72 +738,94 @@ function renderAppearanceScreen() {
     <div class="wp-card wp-card-custom ${hasCustom ? 'active' : ''}" data-pick-custom-wp="true" role="button" tabindex="0">
       <div class="wp-card-thumb" ${customThumbStyle}>
         ${hasCustom ? '' : '<span class="wp-card-custom-plus">+</span>'}
-        ${hasCustom ? '<button type="button" class="wp-swatch-clear" data-clear-custom-wp="true" title="Supprimer le fond personnalisé">✕</button>' : ''}
+        ${hasCustom ? `<button type="button" class="wp-swatch-clear" data-clear-custom-wp="true" title="${escapeHtml(t('wpClearCustom'))}">✕</button>` : ''}
       </div>
-      <div class="wp-card-cap">Personnalisé</div>
+      <div class="wp-card-cap">${escapeHtml(t('wpCustom'))}</div>
     </div>
   `;
 
   els.viewContent.innerHTML = `
     <section class="settings-screen">
       <div>
-        <h2 class="panel-title">🎨 Apparence</h2>
+        <h2 class="panel-title">🎨 ${escapeHtml(t('appearanceTitle'))}</h2>
       </div>
 
       <div class="gen-layout-grid">
         <!-- Left Column -->
         <div class="gen-left-col">
           <div class="appearance-section">
-            <span class="field-label">Style d'interface</span>
+            <span class="field-label">${escapeHtml(t('uiStyleLbl'))}</span>
             <div class="appearance-tile-grid-2">
-              ${renderTileBtn({ active: curUiStyle === 'modern', attr: 'set-uistyle', val: 'modern', icon: UI_STYLE_ICONS.modern, label: 'Moderne' })}
-              ${renderTileBtn({ active: curUiStyle === 'classic', attr: 'set-uistyle', val: 'classic', icon: UI_STYLE_ICONS.classic, label: 'Classique' })}
+              ${renderTileBtn({ active: curUiStyle === 'modern', attr: 'set-uistyle', val: 'modern', icon: UI_STYLE_ICONS.modern, label: t('uiStyleModern') })}
+              ${renderTileBtn({ active: curUiStyle === 'classic', attr: 'set-uistyle', val: 'classic', icon: UI_STYLE_ICONS.classic, label: t('uiStyleClassic') })}
             </div>
           </div>
 
           <div class="appearance-section">
-            <span class="field-label">Thème</span>
+            <span class="field-label">${escapeHtml(t('themeLbl'))}</span>
             <div class="appearance-tile-grid-3">
-              ${renderTileBtn({ active: curTheme === 'auto', attr: 'set-theme', val: 'auto', icon: THEME_ICONS.auto, label: 'Auto', title: 'Automatique (système)' })}
-              ${renderTileBtn({ active: curTheme === 'light', attr: 'set-theme', val: 'light', icon: THEME_ICONS.light, label: 'Clair' })}
-              ${renderTileBtn({ active: curTheme === 'dark', attr: 'set-theme', val: 'dark', icon: THEME_ICONS.dark, label: 'Sombre' })}
+              ${renderTileBtn({ active: curTheme === 'auto', attr: 'set-theme', val: 'auto', icon: THEME_ICONS.auto, label: t('themeAutoShort'), title: t('themeAuto') })}
+              ${renderTileBtn({ active: curTheme === 'light', attr: 'set-theme', val: 'light', icon: THEME_ICONS.light, label: t('themeLight') })}
+              ${renderTileBtn({ active: curTheme === 'dark', attr: 'set-theme', val: 'dark', icon: THEME_ICONS.dark, label: t('themeDark') })}
             </div>
           </div>
 
           <div class="appearance-section">
-            <span class="field-label">Mode d'affichage</span>
+            <span class="field-label">${escapeHtml(t('viewModeLbl'))}</span>
             <div class="appearance-tile-grid-3">
-              ${renderTileBtn({ active: curViewMode === 'cards', attr: 'set-viewmode', val: 'cards', icon: VIEWMODE_ICONS.cards, label: 'Cartes' })}
-              ${renderTileBtn({ active: curViewMode === 'list', attr: 'set-viewmode', val: 'list', icon: VIEWMODE_ICONS.list, label: 'Liste' })}
-              ${renderTileBtn({ active: curViewMode === 'compact', attr: 'set-viewmode', val: 'compact', icon: VIEWMODE_ICONS.compact, label: 'Compact' })}
+              ${renderTileBtn({ active: curViewMode === 'cards', attr: 'set-viewmode', val: 'cards', icon: VIEWMODE_ICONS.cards, label: t('viewCards') })}
+              ${renderTileBtn({ active: curViewMode === 'list', attr: 'set-viewmode', val: 'list', icon: VIEWMODE_ICONS.list, label: t('viewList') })}
+              ${renderTileBtn({ active: curViewMode === 'compact', attr: 'set-viewmode', val: 'compact', icon: VIEWMODE_ICONS.compact, label: t('viewCompact') })}
             </div>
           </div>
 
           <div class="appearance-section">
-            <span class="field-label">Couleur d'accent</span>
+            <span class="field-label">${escapeHtml(t('accentLbl'))}</span>
             <div class="glass-panel accent-swatch-bar">
               ${Object.entries(ACCENT_PRESETS)
                 .map(([key, cfg]) => `
-                  <button type="button" class="accent-swatch-btn ${curAccent === key ? 'active' : ''}" data-set-accent="${key}" style="background:${cfg.hex};" title="${escapeHtml(cfg.label)}"></button>
+                  <button type="button" class="accent-swatch-btn ${curAccent === key ? 'active' : ''}" data-set-accent="${key}" style="background:${cfg.hex};" title="${escapeHtml(t(cfg.labelKey))}"></button>
                 `)
                 .join('')}
             </div>
           </div>
 
           <div class="appearance-section">
-            <span class="field-label">Zoom d'interface</span>
+            <span class="field-label">${escapeHtml(t('zoomLbl'))}</span>
             <div class="zoom-control-row">
-              <button id="btn-zoom-dec" type="button" class="glass-panel zoom-step-btn" title="Réduire">−</button>
+              <button id="btn-zoom-dec" type="button" class="glass-panel zoom-step-btn" title="−">−</button>
               <span id="lbl-zoom-val" class="glass-panel zoom-val-box">${curZoom} %</span>
-              <button id="btn-zoom-inc" type="button" class="glass-panel zoom-step-btn" title="Agrandir">+</button>
-              <button id="btn-zoom-reset" type="button" class="glass-panel zoom-reset-btn">Réinit.</button>
+              <button id="btn-zoom-inc" type="button" class="glass-panel zoom-step-btn" title="+">+</button>
+              <button id="btn-zoom-reset" type="button" class="glass-panel zoom-reset-btn">${escapeHtml(t('zoomReset'))}</button>
+            </div>
+          </div>
+
+          <div class="appearance-section" style="position:relative;z-index:${state.openDropdown === 'lang' ? 40 : 20};">
+            <span class="field-label">${escapeHtml(t('langLbl'))}</span>
+            <div class="glass-dd">
+              <button id="btn-lang-dd" type="button" class="glass-dd-btn">
+                <span>${escapeHtml(curLangLbl)}</span><span>▾</span>
+              </button>
+              ${
+                state.openDropdown === 'lang'
+                  ? `<div class="glass-dd-menu">
+                      ${langOpts
+                        .map(([val, lbl]) => `
+                          <button type="button" class="glass-dd-item ${curLangSetting === val ? 'active' : ''}" data-set-lang="${escapeHtml(val)}">
+                            <span>${escapeHtml(lbl)}</span>${curLangSetting === val ? '<span>✓</span>' : ''}
+                          </button>
+                        `)
+                        .join('')}
+                    </div>`
+                  : ''
+              }
             </div>
           </div>
         </div>
 
         <!-- Right Column: Framed Wallpaper Gallery -->
         <div class="gen-right-col">
-          <span class="field-label">Fond d'écran</span>
+          <span class="field-label">${escapeHtml(t('wallpaperLbl'))}</span>
           <div class="wallpaper-grid">
             ${builtinCards}
             ${hostedCards}
@@ -805,6 +884,24 @@ function renderAppearanceScreen() {
   document.getElementById('btn-zoom-inc')?.addEventListener('click', () => updateZoom((state.appearance.uiZoom || 100) + 5));
   document.getElementById('btn-zoom-reset')?.addEventListener('click', () => updateZoom(100));
 
+  document.getElementById('btn-lang-dd')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.openDropdown = state.openDropdown === 'lang' ? null : 'lang';
+    renderAppearanceScreen();
+  });
+
+  els.viewContent.querySelectorAll('[data-set-lang]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.appearance.lang = btn.dataset.setLang;
+      state.openDropdown = null;
+      saveAppearanceSettings();
+      applyThemeAndAppearance();
+      renderSidebar();
+      renderAppearanceScreen();
+    });
+  });
+
   els.viewContent.querySelectorAll('[data-wp]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.previewBackdropUrl = null;
@@ -816,8 +913,7 @@ function renderAppearanceScreen() {
     });
   });
 
-  const customClearBtn = els.viewContent.querySelector('[data-clear-custom-wp]');
-  customClearBtn?.addEventListener('click', (e) => {
+  els.viewContent.querySelector('[data-clear-custom-wp]')?.addEventListener('click', (e) => {
     e.stopPropagation();
     state.appearance.customWallpaper = '';
     saveAppearanceSettings();
@@ -825,8 +921,9 @@ function renderAppearanceScreen() {
     renderAppearanceScreen();
   });
 
-  const customPickCard = els.viewContent.querySelector('[data-pick-custom-wp]');
-  customPickCard?.addEventListener('click', () => els.inputCustomWp?.click());
+  els.viewContent.querySelector('[data-pick-custom-wp]')?.addEventListener('click', () => {
+    els.inputCustomWp?.click();
+  });
 }
 
 function renderInstallScreen() {
@@ -845,8 +942,8 @@ function renderInstallScreen() {
   els.viewContent.innerHTML = `
     <section class="settings-screen">
       <div>
-        <h2 class="panel-title">📲 Installer l'application</h2>
-        <p class="panel-sub">Installez Babel Assets sur votre téléphone Android ou votre ordinateur Windows pour y accéder comme une application native.</p>
+        <h2 class="panel-title">📲 ${escapeHtml(t('installTitle'))}</h2>
+        <p class="panel-sub">${escapeHtml(t('installSub'))}</p>
       </div>
 
       <div class="glass-card settings-subcard">
@@ -854,19 +951,19 @@ function renderInstallScreen() {
           ${installQr ? `<div class="qr-box">${installQr}</div>` : ''}
           <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;">
             <div>
-              <strong style="font-size:14.5px;">Installer sur Android (code QR)</strong>
+              <strong style="font-size:14.5px;">${escapeHtml(t('installAndroidTitle'))}</strong>
               <p class="settings-desc" style="margin-top:4px;">
-                1. Ouvrez l'appareil photo ou Google Lens sur votre téléphone Android.<br>
-                2. Scannez ce code QR pour ouvrir Babel Assets dans Chrome.<br>
-                3. Appuyez sur le menu <strong>⋮ → Installer l'application</strong> (ou « Ajouter à l'écran d'accueil »).
+                ${escapeHtml(t('installAndroidStep1'))}<br>
+                ${escapeHtml(t('installAndroidStep2'))}<br>
+                ${escapeHtml(t('installAndroidStep3'))}
               </p>
             </div>
             <div class="mono" style="font-size:12px;color:var(--pill-active-text);word-break:break-all;">${escapeHtml(appUrl)}</div>
             <div class="btn-row">
-              <button id="btn-copy-app-url" type="button" class="glass-btn">📋 Copier le lien</button>
+              <button id="btn-copy-app-url" type="button" class="glass-btn">📋 ${escapeHtml(t('installCopyLink'))}</button>
               ${
                 state.deferredInstallPrompt
-                  ? `<button id="btn-install-pwa" type="button" class="glass-btn glass-btn-primary">📲 Installer sur cet appareil</button>`
+                  ? `<button id="btn-install-pwa" type="button" class="glass-btn glass-btn-primary">📲 ${escapeHtml(t('installOnDevice'))}</button>`
                   : ''
               }
             </div>
@@ -875,16 +972,14 @@ function renderInstallScreen() {
       </div>
 
       <div class="glass-card settings-subcard">
-        <strong style="font-size:13.5px;">Installation sur Windows 10 / 11 (Edge / Chrome)</strong>
-        <p class="settings-desc">
-          Cliquez sur l'icône d'installation dans la barre d'adresse (ou le bouton <em>Installer sur cet appareil</em> ci-dessus) pour ouvrir Babel Assets dans sa propre fenêtre.
-        </p>
+        <strong style="font-size:13.5px;">${escapeHtml(t('installWindowsTitle'))}</strong>
+        <p class="settings-desc">${escapeHtml(t('installWindowsDesc'))}</p>
       </div>
     </section>
   `;
 
   document.getElementById('btn-copy-app-url')?.addEventListener('click', () => {
-    copyText(appUrl, 'Lien de l\'application');
+    copyText(appUrl, t('installCopyLink'));
   });
 
   const btnInstall = document.getElementById('btn-install-pwa');
@@ -912,21 +1007,21 @@ function renderAboutScreen() {
     <section class="settings-screen">
       <div class="panel-header">
         <div class="panel-header-top">
-          <h2 class="panel-title">ℹ Version &amp; Appareil</h2>
-          <button id="btn-copy-diag" type="button" class="glass-btn">📋 Copier diagnostic</button>
+          <h2 class="panel-title">ℹ ${escapeHtml(t('aboutTitle'))}</h2>
+          <button id="btn-copy-diag" type="button" class="glass-btn">📋 ${escapeHtml(t('aboutCopyDiag'))}</button>
         </div>
-        <p class="panel-sub">Informations techniques sur l'application, votre appareil et la connexion au catalogue Babel Assets.</p>
+        <p class="panel-sub">${escapeHtml(t('aboutSub'))}</p>
       </div>
 
       <div class="glass-card settings-subcard" style="gap:0;">
-        <div class="info-row"><span class="info-key">Application</span><span class="info-val">${escapeHtml(DEFAULT_CONFIG.appName)} v${escapeHtml(DEFAULT_CONFIG.version)}</span></div>
-        <div class="info-row"><span class="info-key">Mode d'exécution</span><span class="info-val">${isStandalone ? 'Application installée' : 'Navigateur web'}</span></div>
-        <div class="info-row"><span class="info-key">Plateforme</span><span class="info-val">${escapeHtml(platform)}</span></div>
-        <div class="info-row"><span class="info-key">Dépôt GitHub</span><span class="info-val mono">${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)} (${escapeHtml(cfg.branch)})</span></div>
-        <div class="info-row"><span class="info-key">Accès écriture GitHub</span><span class="info-val">${ghConnected ? 'Connecté ✓' : 'Lecture seule'}</span></div>
-        <div class="info-row"><span class="info-key">Catalogue chargé</span><span class="info-val">${categories.length} catégorie(s) · ${totalItems} item(s)</span></div>
-        <div class="info-row"><span class="info-key">Encodage WebP navigateur</span><span class="info-val">${webpOk ? 'Pris en charge ✓' : 'Indisponible'}</span></div>
-        <div class="info-row"><span class="info-key">Mode hors-ligne</span><span class="info-val">${swOk ? 'Pris en charge ✓' : 'Non pris en charge'}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutApp'))}</span><span class="info-val">${escapeHtml(DEFAULT_CONFIG.appName)} v${escapeHtml(DEFAULT_CONFIG.version)}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutMode'))}</span><span class="info-val">${escapeHtml(isStandalone ? t('aboutModeInstalled') : t('aboutModeBrowser'))}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutPlatform'))}</span><span class="info-val">${escapeHtml(platform)}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutRepo'))}</span><span class="info-val mono">${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)} (${escapeHtml(cfg.branch)})</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutWriteAccess'))}</span><span class="info-val">${escapeHtml(ghConnected ? t('aboutWriteConnected') : t('aboutWriteReadOnly'))}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutCatalog'))}</span><span class="info-val">${escapeHtml(t('aboutCatalogValue', { cats: categories.length, items: totalItems }))}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutWebp'))}</span><span class="info-val">${escapeHtml(webpOk ? t('aboutSupported') : t('aboutUnavailable'))}</span></div>
+        <div class="info-row"><span class="info-key">${escapeHtml(t('aboutOffline'))}</span><span class="info-val">${escapeHtml(swOk ? t('aboutSupported') : t('aboutNotSupported'))}</span></div>
       </div>
     </section>
   `;
@@ -936,12 +1031,13 @@ function renderAboutScreen() {
       `${DEFAULT_CONFIG.appName} v${DEFAULT_CONFIG.version} (${DEFAULT_CONFIG.buildTag})`,
       `Mode: ${isStandalone ? 'PWA Standalone' : 'Browser'}`,
       `Platform: ${platform}`,
+      `Lang: ${state.appearance.lang} (${getLang()})`,
       `Repo: ${cfg.owner}/${cfg.repo}@${cfg.branch} (${ghConnected ? 'write' : 'read-only'})`,
       `Catalog: ${categories.length} categories, ${totalItems} items`,
       `WebP encoding: ${webpOk ? 'yes' : 'no'} | ServiceWorker: ${swOk ? 'yes' : 'no'}`,
       `Theme: ${state.appearance.theme} | Style: ${state.appearance.uiStyle} | Accent: ${state.appearance.accent} | Zoom: ${state.appearance.uiZoom}%`
     ].join('\n');
-    copyText(diag, 'Diagnostic');
+    copyText(diag, t('aboutCopyDiag'));
   });
 }
 
@@ -957,31 +1053,31 @@ function renderApiExplorer() {
     <section class="glass-panel view-header">
       <div class="view-header-info">
         <div class="view-title-row">
-          <h1 class="view-title">Static JSON API</h1>
-          <span class="view-badge">CORS Enabled</span>
+          <h1 class="view-title">${escapeHtml(t('apiTitle'))}</h1>
+          <span class="view-badge">CORS</span>
           <span class="view-badge">WebP</span>
         </div>
-        <p class="view-description">Public read-only endpoints ready for BabelHub, BabelFlickr and BabelEcho.</p>
+        <p class="view-description">${escapeHtml(t('apiSub'))}</p>
       </div>
     </section>
 
     <div class="api-grid">
       <section class="glass-panel api-card">
-        <h3 style="margin:0;font-size:15px;">List Categories</h3>
+        <h3 style="margin:0;font-size:15px;">${escapeHtml(t('apiListCategories'))}</h3>
         <div class="api-endpoint-bar">
           <span class="http-method mono">GET</span>
           <span class="api-url-text mono">${escapeHtml(categoriesEndpoint)}</span>
-          <button id="btn-copy-root-api" class="mini-action-btn" type="button">Copy URL</button>
+          <button id="btn-copy-root-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
         </div>
         <pre class="json-preview mono">${escapeHtml(JSON.stringify(state.categoriesDoc || {}, null, 2))}</pre>
       </section>
 
       <section class="glass-panel api-card">
-        <h3 style="margin:0;font-size:15px;">List Items in Category (<span class="mono">${escapeHtml(state.activeCategoryId)}</span>)</h3>
+        <h3 style="margin:0;font-size:15px;">${escapeHtml(t('apiListItems'))} (<span class="mono">${escapeHtml(state.activeCategoryId)}</span>)</h3>
         <div class="api-endpoint-bar">
           <span class="http-method mono">GET</span>
           <span class="api-url-text mono">${escapeHtml(activeCatEndpoint)}</span>
-          <button id="btn-copy-active-api" class="mini-action-btn" type="button">Copy URL</button>
+          <button id="btn-copy-active-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
         </div>
         <pre class="json-preview mono">${escapeHtml(JSON.stringify(activeCatDoc || {}, null, 2))}</pre>
       </section>
@@ -989,10 +1085,10 @@ function renderApiExplorer() {
   `;
 
   document.getElementById('btn-copy-root-api')?.addEventListener('click', () => {
-    copyText(categoriesEndpoint, 'Categories API URL');
+    copyText(categoriesEndpoint, t('apiListCategories'));
   });
   document.getElementById('btn-copy-active-api')?.addEventListener('click', () => {
-    copyText(activeCatEndpoint, 'Category Items API URL');
+    copyText(activeCatEndpoint, t('apiListItems'));
   });
 }
 
@@ -1037,8 +1133,8 @@ function openLightboxModal(categoryId, item) {
             ${info.sizeBytes ? `<span class="dim-size">${formatBytes(info.sizeBytes)}</span>` : ''}
           </div>
           <div class="dim-actions">
-            <button class="mini-action-btn" data-lb-copy="${escapeHtml(info.url)}" data-lb-label="${escapeHtml(item.name)} (${d.label})" type="button">Copy URL</button>
-            <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">Open</a>
+            <button class="mini-action-btn" data-lb-copy="${escapeHtml(info.url)}" data-lb-label="${escapeHtml(item.name)} (${d.label})" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+            <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">${escapeHtml(t('btnOpen'))}</a>
           </div>
         </div>
       `;
@@ -1051,8 +1147,8 @@ function openLightboxModal(categoryId, item) {
       <img class="lightbox-img" src="${escapeHtml(fullhdUrl)}" alt="${escapeHtml(item.name)}" />
       <div class="dimension-list">${dimsHtml}</div>
       <div class="modal-footer">
-        <button id="btn-lb-backdrop" class="glass-btn" type="button">Aperçu en fond d'écran</button>
-        <button id="btn-lb-close" class="glass-btn glass-btn-primary" type="button">Fermer</button>
+        <button id="btn-lb-backdrop" class="glass-btn" type="button">${escapeHtml(t('btnPreviewBackdrop'))}</button>
+        <button id="btn-lb-close" class="glass-btn glass-btn-primary" type="button">${escapeHtml(t('btnClose'))}</button>
       </div>
     `,
     { wide: true }
@@ -1064,7 +1160,7 @@ function openLightboxModal(categoryId, item) {
 
   document.getElementById('btn-lb-backdrop')?.addEventListener('click', () => {
     setLiveBackdrop(fullhdUrl);
-    showToast(`Aperçu de "${item.name}" en fond d'écran`, 'success');
+    showToast(t('toastPreviewWp', { name: item.name }), 'success');
     closeModal();
   });
 
@@ -1076,36 +1172,36 @@ function openLightboxModal(categoryId, item) {
 function openGitHubSettingsModal() {
   const cfg = getGitHubConfig();
   openModal(
-    'GitHub Write Access',
+    t('ghModalTitle'),
     `
       <div class="info-callout">
-        <strong>How publishing works:</strong> Reading assets is always public. To add categories or upload new items directly from this PWA, connect a scoped GitHub Fine-Grained Personal Access Token (stored only in your browser):
+        <strong>${escapeHtml(t('ghCalloutLead'))}</strong> ${escapeHtml(t('ghCalloutBody'))}
         <ol>
-          <li>Open GitHub → <em>Settings → Developer settings → Personal access tokens → Fine-grained tokens</em>.</li>
-          <li>Grant access to the <strong>${escapeHtml(cfg.repo)}</strong> repository only.</li>
-          <li>Under <em>Repository permissions</em>, enable <strong>Contents: Read and write</strong>.</li>
+          <li>${escapeHtml(t('ghStep1'))}</li>
+          <li>${escapeHtml(t('ghStep2', { repo: cfg.repo }))}</li>
+          <li>${escapeHtml(t('ghStep3'))}</li>
         </ol>
       </div>
 
       <form id="form-github-settings" style="display:flex;flex-direction:column;gap:12px;">
         <div class="form-row">
           <div class="form-field">
-            <label for="gh-owner">GitHub Owner</label>
+            <label for="gh-owner">${escapeHtml(t('ghOwner'))}</label>
             <input id="gh-owner" class="glass-input mono" type="text" required value="${escapeHtml(cfg.owner)}" />
           </div>
           <div class="form-field">
-            <label for="gh-repo">Repository</label>
+            <label for="gh-repo">${escapeHtml(t('ghRepo'))}</label>
             <input id="gh-repo" class="glass-input mono" type="text" required value="${escapeHtml(cfg.repo)}" />
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-field">
-            <label for="gh-branch">Branch</label>
+            <label for="gh-branch">${escapeHtml(t('ghBranch'))}</label>
             <input id="gh-branch" class="glass-input mono" type="text" required value="${escapeHtml(cfg.branch)}" />
           </div>
           <div class="form-field">
-            <label for="gh-token">Personal Access Token</label>
+            <label for="gh-token">${escapeHtml(t('ghToken'))}</label>
             <input id="gh-token" class="glass-input mono" type="password" placeholder="github_pat_..." value="${escapeHtml(cfg.token)}" />
           </div>
         </div>
@@ -1113,9 +1209,9 @@ function openGitHubSettingsModal() {
         <div id="gh-test-result" class="form-hint"></div>
 
         <div class="modal-footer">
-          ${cfg.token ? '<button id="btn-gh-disconnect" class="glass-btn glass-btn-danger" type="button">Disconnect</button>' : ''}
-          <button id="btn-gh-test" class="glass-btn" type="button">Test Connection</button>
-          <button class="glass-btn glass-btn-primary" type="submit">Save</button>
+          ${cfg.token ? `<button id="btn-gh-disconnect" class="glass-btn glass-btn-danger" type="button">${escapeHtml(t('ghDisconnect'))}</button>` : ''}
+          <button id="btn-gh-test" class="glass-btn" type="button">${escapeHtml(t('ghTest'))}</button>
+          <button class="glass-btn glass-btn-primary" type="submit">${escapeHtml(t('btnSave'))}</button>
         </div>
       </form>
     `
@@ -1133,15 +1229,15 @@ function openGitHubSettingsModal() {
   document.getElementById('btn-gh-test')?.addEventListener('click', async () => {
     const values = getFormValues();
     if (!values.token) {
-      testResultEl.textContent = 'Please paste a Personal Access Token first.';
+      testResultEl.textContent = t('ghTestMissing');
       return;
     }
-    testResultEl.textContent = 'Testing connection...';
+    testResultEl.textContent = t('ghTestLoading');
     try {
       const res = await testGitHubConnection(values);
       testResultEl.textContent = res.canPush
-        ? `Connected to ${res.fullName} (write access verified).`
-        : `Connected to ${res.fullName}, but this token does not have push permission.`;
+        ? t('ghTestWriteOk', { repo: res.fullName })
+        : t('ghTestReadOnly', { repo: res.fullName });
     } catch (err) {
       testResultEl.textContent = err.message;
     }
@@ -1151,7 +1247,7 @@ function openGitHubSettingsModal() {
     clearGitHubToken();
     syncGitHubStatus();
     renderMainView();
-    showToast('Disconnected from GitHub', 'info');
+    showToast(t('toastGhDisconnected'), 'info');
     closeModal();
   });
 
@@ -1160,7 +1256,7 @@ function openGitHubSettingsModal() {
     saveGitHubConfig(getFormValues());
     syncGitHubStatus();
     renderMainView();
-    showToast('GitHub settings saved', 'success');
+    showToast(t('toastGhSaved'), 'success');
     closeModal();
   });
 }
@@ -1169,35 +1265,35 @@ function openGitHubSettingsModal() {
 
 function openAddCategoryModal() {
   if (!isGitHubConfigured()) {
-    showToast('Connect your GitHub token first to create categories', 'info');
+    showToast(t('toastNeedTokenCat'), 'info');
     openGitHubSettingsModal();
     return;
   }
 
   const baseUrl = getPagesBaseUrl();
   openModal(
-    'Add Category',
+    t('catModalTitle'),
     `
       <form id="form-add-category" style="display:flex;flex-direction:column;gap:12px;">
         <div class="form-field">
-          <label for="cat-name">Category Name</label>
-          <input id="cat-name" class="glass-input" type="text" required placeholder="e.g. Icons, Avatars, Banners" />
+          <label for="cat-name">${escapeHtml(t('catNameLbl'))}</label>
+          <input id="cat-name" class="glass-input" type="text" required placeholder="${escapeHtml(t('catNamePh'))}" />
         </div>
 
         <div class="form-field">
-          <label for="cat-id">Category ID (API slug)</label>
-          <input id="cat-id" class="glass-input mono" type="text" required pattern="[a-z0-9-]+" placeholder="e.g. icons" />
+          <label for="cat-id">${escapeHtml(t('catIdLbl'))}</label>
+          <input id="cat-id" class="glass-input mono" type="text" required pattern="[a-z0-9-]+" placeholder="${escapeHtml(t('catIdPh'))}" />
           <span id="cat-endpoint-preview" class="form-hint mono">${escapeHtml(baseUrl)}/api/categories/&lt;id&gt;.json</span>
         </div>
 
         <div class="form-field">
-          <label for="cat-desc">Description</label>
-          <input id="cat-desc" class="glass-input" type="text" placeholder="Short description of this asset category" />
+          <label for="cat-desc">${escapeHtml(t('catDescLbl'))}</label>
+          <input id="cat-desc" class="glass-input" type="text" placeholder="${escapeHtml(t('catDescPh'))}" />
         </div>
 
         <div class="modal-footer">
-          <button id="btn-cat-cancel" class="glass-btn" type="button">Cancel</button>
-          <button id="btn-cat-submit" class="glass-btn glass-btn-primary" type="submit">Create Category</button>
+          <button id="btn-cat-cancel" class="glass-btn" type="button">${escapeHtml(t('btnCancel'))}</button>
+          <button id="btn-cat-submit" class="glass-btn glass-btn-primary" type="submit">${escapeHtml(t('catCreateBtn'))}</button>
         </div>
       </form>
     `
@@ -1236,12 +1332,12 @@ function openAddCategoryModal() {
     const description = document.getElementById('cat-desc').value.trim();
 
     if (!name || !id) {
-      showToast('Please enter a valid name and slug ID', 'error');
+      showToast(t('toastInvalidNameSlug'), 'error');
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Publishing to GitHub...';
+    submitBtn.textContent = t('catPublishing');
 
     try {
       const { categoriesDoc, categoryDoc } = await createCategory({ id, name, description });
@@ -1251,12 +1347,12 @@ function openAddCategoryModal() {
       state.activeView = 'category';
       renderSidebar();
       renderMainView();
-      showToast(`Category "${name}" published to GitHub`, 'success');
+      showToast(t('toastCatCreated', { name }), 'success');
       closeModal();
     } catch (err) {
-      showToast(err.message || 'Failed to create category', 'error');
+      showToast(err.message || 'Error', 'error');
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Create Category';
+      submitBtn.textContent = t('catCreateBtn');
     }
   });
 }
@@ -1265,7 +1361,7 @@ function openAddCategoryModal() {
 
 function openAddItemModal(defaultCategoryId) {
   if (!isGitHubConfigured()) {
-    showToast('Connect your GitHub token first to upload items', 'info');
+    showToast(t('toastNeedTokenItem'), 'info');
     openGitHubSettingsModal();
     return;
   }
@@ -1280,11 +1376,11 @@ function openAddItemModal(defaultCategoryId) {
     .join('');
 
   openModal(
-    'Add Item to Category',
+    t('itemModalTitle'),
     `
       <form id="form-add-item" style="display:flex;flex-direction:column;gap:12px;">
         <div class="form-field">
-          <label for="item-category">Category</label>
+          <label for="item-category">${escapeHtml(t('itemCatLbl'))}</label>
           <select id="item-category" class="glass-input" required>${optionsHtml}</select>
         </div>
 
@@ -1294,8 +1390,8 @@ function openAddItemModal(defaultCategoryId) {
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
-          <strong>Drop an image here or click to browse</strong>
-          <span class="form-hint">Auto-converts to WebP: 4K (3840w), FullHD (1920w) &amp; Thumbnail (480w)</span>
+          <strong>${escapeHtml(t('itemDropLead'))}</strong>
+          <span class="form-hint">${escapeHtml(t('itemDropHint'))}</span>
           <input id="item-file" type="file" accept="image/*" class="hidden" />
         </div>
 
@@ -1303,18 +1399,18 @@ function openAddItemModal(defaultCategoryId) {
 
         <div class="form-row">
           <div class="form-field">
-            <label for="item-name">Item Name</label>
-            <input id="item-name" class="glass-input" type="text" required placeholder="e.g. Alpine Sunrise" />
+            <label for="item-name">${escapeHtml(t('itemNameLbl'))}</label>
+            <input id="item-name" class="glass-input" type="text" required placeholder="${escapeHtml(t('itemNamePh'))}" />
           </div>
           <div class="form-field">
-            <label for="item-id">Item ID (slug)</label>
-            <input id="item-id" class="glass-input mono" type="text" required pattern="[a-z0-9-]+" placeholder="e.g. alpine-sunrise" />
+            <label for="item-id">${escapeHtml(t('itemIdLbl'))}</label>
+            <input id="item-id" class="glass-input mono" type="text" required pattern="[a-z0-9-]+" placeholder="${escapeHtml(t('itemIdPh'))}" />
           </div>
         </div>
 
         <div class="modal-footer">
-          <button id="btn-item-cancel" class="glass-btn" type="button">Cancel</button>
-          <button id="btn-item-submit" class="glass-btn glass-btn-primary" type="submit" disabled>Publish Item</button>
+          <button id="btn-item-cancel" class="glass-btn" type="button">${escapeHtml(t('btnCancel'))}</button>
+          <button id="btn-item-submit" class="glass-btn glass-btn-primary" type="submit" disabled>${escapeHtml(t('itemPublishBtn'))}</button>
         </div>
       </form>
     `,
@@ -1348,7 +1444,7 @@ function openAddItemModal(defaultCategoryId) {
 
   async function handleFileSelection(file) {
     if (!file || !file.type.startsWith('image/')) {
-      showToast('Please select a valid image file', 'error');
+      showToast(t('toastInvalidImage'), 'error');
       return;
     }
 
@@ -1357,7 +1453,7 @@ function openAddItemModal(defaultCategoryId) {
     }
 
     previewArea.classList.remove('hidden');
-    previewArea.innerHTML = '<div class="form-hint">Generating 4K, FullHD and Thumbnail WebP variants...</div>';
+    previewArea.innerHTML = `<div class="form-hint">${escapeHtml(t('itemGenerating'))}</div>`;
     submitBtn.disabled = true;
 
     try {
@@ -1417,12 +1513,12 @@ function openAddItemModal(defaultCategoryId) {
     const itemId = slugify(idInput.value);
 
     if (!itemName || !itemId) {
-      showToast('Please enter a valid item name and slug ID', 'error');
+      showToast(t('toastInvalidNameSlug'), 'error');
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Uploading to GitHub...';
+    submitBtn.textContent = t('itemUploading');
 
     try {
       const { categoriesDoc, categoryDoc, immediatePreviews } = await addItemToCategory({
@@ -1440,22 +1536,22 @@ function openAddItemModal(defaultCategoryId) {
 
       renderSidebar();
       renderMainView();
-      showToast(`"${itemName}" published! GitHub Pages will refresh shortly.`, 'success');
+      showToast(t('toastItemCreated', { name: itemName }), 'success');
       closeModal();
     } catch (err) {
-      showToast(err.message || 'Failed to upload item', 'error');
+      showToast(err.message || 'Error', 'error');
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Publish Item';
+      submitBtn.textContent = t('itemPublishBtn');
     }
   });
 }
 
 async function handleDeleteItem(categoryId, item) {
-  const confirmed = window.confirm(`Delete "${item.name}" (${item.id}) and its WebP files from GitHub?`);
+  const confirmed = window.confirm(t('confirmDelete', { name: item.name, id: item.id }));
   if (!confirmed) return;
 
   try {
-    showToast(`Deleting "${item.name}"...`, 'info');
+    showToast(t('toastDeleting', { name: item.name }), 'info');
     const { categoriesDoc, categoryDoc } = await deleteItemFromCategory({
       categoryId,
       itemId: item.id
@@ -1465,22 +1561,34 @@ async function handleDeleteItem(categoryId, item) {
     state.immediatePreviews.delete(`${categoryId}/${item.id}`);
     renderSidebar();
     renderMainView();
-    showToast(`Deleted "${item.name}" from GitHub`, 'success');
+    showToast(t('toastDeleted', { name: item.name }), 'success');
   } catch (err) {
-    showToast(err.message || 'Failed to delete item', 'error');
+    showToast(err.message || 'Error', 'error');
   }
 }
 
 /* ---------- Event Listeners & Boot ---------- */
 
 function bindEvents() {
-  els.btnToggleSidebar.addEventListener('click', () => {
-    state.sidebarOpen = !state.sidebarOpen;
+  const toggleSidebar = () => {
+    if (isMobileViewport()) {
+      state.mobileMenuOpen = !state.mobileMenuOpen;
+    } else {
+      state.appearance.navCollapsed = !state.appearance.navCollapsed;
+      saveAppearanceSettings();
+    }
+    syncSidebar();
+  };
+
+  els.btnToggleSidebar.addEventListener('click', toggleSidebar);
+  els.btnNavCollapse?.addEventListener('click', () => {
+    state.appearance.navCollapsed = !state.appearance.navCollapsed;
+    saveAppearanceSettings();
     syncSidebar();
   });
 
   els.sidebarScrim.addEventListener('click', () => {
-    state.sidebarOpen = false;
+    state.mobileMenuOpen = false;
     syncSidebar();
   });
 
@@ -1499,7 +1607,7 @@ function bindEvents() {
   els.btnRefresh.addEventListener('click', () => {
     state.categoryCache.clear();
     loadCatalog({ preferLive: isGitHubConfigured() });
-    showToast('Catalogue actualisé', 'info');
+    showToast(t('toastRefreshed'), 'info');
   });
 
   els.btnGithubSettings.addEventListener('click', openGitHubSettingsModal);
@@ -1507,8 +1615,9 @@ function bindEvents() {
 
   els.navBtnApi.addEventListener('click', () => {
     state.activeView = 'api';
-    if (window.innerWidth <= 820) {
-      state.sidebarOpen = false;
+    state.openDropdown = null;
+    if (isMobileViewport()) {
+      state.mobileMenuOpen = false;
       syncSidebar();
     }
     renderSidebar();
@@ -1519,7 +1628,6 @@ function bindEvents() {
     btn.addEventListener('click', () => selectSettingsTab(btn.dataset.settingsTab));
   });
 
-  // Custom wallpaper picker
   els.inputCustomWp?.addEventListener('change', () => {
     const file = els.inputCustomWp.files?.[0];
     els.inputCustomWp.value = '';
@@ -1537,12 +1645,20 @@ function bindEvents() {
     reader.readAsDataURL(file);
   });
 
-  // React to OS theme changes when theme is set to Auto
+  // Close open dropdowns when clicking outside
+  document.addEventListener('click', () => {
+    if (state.openDropdown) {
+      state.openDropdown = null;
+      if (state.activeView === 'settings' && state.settingsTab === 'appearance') {
+        renderAppearanceScreen();
+      }
+    }
+  });
+
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
     if (state.appearance.theme === 'auto') applyThemeAndAppearance();
   });
 
-  // Capture PWA install prompt
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     state.deferredInstallPrompt = e;

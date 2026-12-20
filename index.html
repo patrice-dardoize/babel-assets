@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -20,7 +20,7 @@
     <!-- Top Header (Babel Liquid Glass) -->
     <header id="app-topbar" class="topbar glass-panel">
       <div class="topbar-left">
-        <button id="btn-toggle-sidebar" class="brand-btn" type="button" title="Toggle navigation sidebar" aria-expanded="true">
+        <button id="btn-toggle-sidebar" class="brand-btn" type="button" title="Toggle navigation" aria-expanded="true">
           <img src="./assets/icon.svg" alt="Babel Assets" width="36" height="36" />
           <span class="brand-menu-dot" aria-hidden="true">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
@@ -32,13 +32,13 @@
         </button>
         <div class="brand-text">
           <div class="brand-title">Babel Assets</div>
-          <div class="brand-subtitle hide-mobile">Shared Media API &amp; Gallery</div>
+          <div id="lbl-brand-subtitle" class="brand-subtitle hide-mobile">Shared Media API &amp; Gallery</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btn-reset-backdrop" class="glass-btn hidden" type="button" title="Reset Aurora backdrop">
-          <span>Reset Backdrop</span>
+        <button id="btn-reset-backdrop" class="glass-btn hidden" type="button">
+          <span id="lbl-reset-backdrop">Reset Backdrop</span>
         </button>
         <button id="btn-refresh" class="glass-btn icon-only" type="button" title="Refresh catalog" aria-label="Refresh catalog">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -47,7 +47,7 @@
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
           </svg>
         </button>
-        <button id="btn-theme-toggle" class="glass-btn icon-only" type="button" title="Toggle light / dark theme" aria-label="Toggle theme">
+        <button id="btn-theme-toggle" class="glass-btn icon-only" type="button" title="Toggle theme" aria-label="Toggle theme">
           <svg id="theme-icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="5"/>
             <line x1="12" y1="1" x2="12" y2="3"/>
@@ -70,53 +70,79 @@
       </div>
     </header>
 
-    <!-- Main Body: Collapsible Left Sidebar + Content -->
+    <!-- Main Body: Collapsible Left Sidebar Rail + Content -->
     <div id="app-body" class="app-body">
       <aside id="left-nav" class="left-nav glass-panel">
         <div class="nav-top">
-          <div class="nav-section-header">
-            <span class="nav-section-title">Categories</span>
-            <button id="btn-add-category" class="nav-mini-btn" type="button" title="Add category" aria-label="Add category">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-            </button>
+          <div class="nav-header-row">
+            <span id="lbl-nav-categories" class="nav-section-title">Catégories</span>
+            <div class="nav-header-btns">
+              <button id="btn-add-category" class="nav-mini-btn" type="button" title="Ajouter une catégorie" aria-label="Ajouter une catégorie">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </button>
+              <button id="btn-nav-collapse" class="nav-mini-btn hide-mobile" type="button" title="Replier le menu" aria-label="Replier le menu">«</button>
+            </div>
           </div>
-          <nav id="nav-categories" class="nav-items" aria-label="Asset categories"></nav>
+          <nav id="nav-categories" class="nav-items" aria-label="Categories"></nav>
         </div>
 
         <div class="nav-bottom">
+          <div class="nav-divider"></div>
           <div class="nav-section-header">
-            <span class="nav-section-title">Développeur</span>
+            <span id="lbl-nav-dev" class="nav-section-title">Développeur</span>
           </div>
           <nav class="nav-items">
-            <button id="nav-btn-api" class="nav-item" type="button">
+            <button id="nav-btn-api" class="nav-item" type="button" title="Endpoints API">
               <span class="nav-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="16 18 22 12 16 6"/>
                   <polyline points="8 6 2 12 8 18"/>
                 </svg>
               </span>
-              <span class="nav-label">API Endpoints</span>
+              <span id="lbl-nav-api" class="nav-label">Endpoints API</span>
             </button>
           </nav>
 
-          <div class="nav-section-header" style="margin-top:12px;">
-            <span class="nav-section-title">Paramètres</span>
+          <div class="nav-divider"></div>
+          <div class="nav-section-header">
+            <span id="lbl-nav-settings" class="nav-section-title">Paramètres</span>
           </div>
-          <nav id="nav-settings" class="nav-items" aria-label="Paramètres">
-            <button class="nav-item" data-settings-tab="appearance" type="button">
-              <span class="nav-icon" aria-hidden="true">🎨</span>
-              <span class="nav-label">Apparence</span>
+          <nav id="nav-settings" class="nav-items" aria-label="Settings">
+            <button class="nav-item" data-settings-tab="appearance" type="button" title="Apparence">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+                  <circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/>
+                  <circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/>
+                  <circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/>
+                </svg>
+              </span>
+              <span id="lbl-nav-appearance" class="nav-label">Apparence</span>
             </button>
-            <button class="nav-item" data-settings-tab="install" type="button">
-              <span class="nav-icon" aria-hidden="true">📲</span>
-              <span class="nav-label">Installer l'application</span>
+            <button class="nav-item" data-settings-tab="install" type="button" title="Installer l'application">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                  <path d="M12 7v6"/>
+                  <path d="M9.5 10.5 12 13l2.5-2.5"/>
+                  <line x1="10" y1="18" x2="14" y2="18"/>
+                </svg>
+              </span>
+              <span id="lbl-nav-install" class="nav-label">Installer l'application</span>
             </button>
-            <button class="nav-item" data-settings-tab="about" type="button">
-              <span class="nav-icon" aria-hidden="true">ℹ</span>
-              <span class="nav-label">Version &amp; Appareil</span>
+            <button class="nav-item" data-settings-tab="about" type="button" title="Version &amp; Appareil">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <line x1="12" y1="16" x2="12" y2="12"/>
+                  <circle cx="12" cy="8.5" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+              <span id="lbl-nav-about" class="nav-label">Version &amp; Appareil</span>
             </button>
           </nav>
         </div>

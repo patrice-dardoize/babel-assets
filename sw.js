@@ -1,4 +1,4 @@
-const CACHE_NAME = 'babel-assets-v1.1.0';
+const CACHE_NAME = 'babel-assets-v1.2.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const APP_SHELL = [
   './src/config.js',
   './src/app.js',
   './src/core/qr.js',
+  './src/i18n/index.js',
+  './src/i18n/fr.js',
+  './src/i18n/en.js',
+  './src/i18n/es.js',
   './src/services/apiService.js',
   './src/services/githubService.js',
   './src/services/imageProcessor.js'
