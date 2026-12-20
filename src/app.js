@@ -66,6 +66,7 @@ const state = {
 const els = {
   appContainer: document.getElementById('app-container'),
   topbar: document.getElementById('app-topbar'),
+  mobileNavWrap: document.getElementById('mobile-nav-wrap'),
   backdrop: document.getElementById('app-backdrop'),
   lblBrandSubtitle: document.getElementById('lbl-brand-subtitle'),
   btnResetBackdrop: document.getElementById('btn-reset-backdrop'),
@@ -343,6 +344,63 @@ function syncSidebar() {
   els.btnToggleSidebar.title = mobile
     ? (state.mobileMenuOpen ? t('navCollapse') : t('navExpand'))
     : (collapsed ? t('navExpand') : t('navCollapse'));
+
+  renderMobileScreenHeader();
+}
+
+function renderMobileScreenHeader() {
+  if (!els.mobileNavWrap) return;
+  if (!isMobileViewport() || state.mobileMenuOpen) {
+    els.mobileNavWrap.classList.add('hidden');
+    return;
+  }
+
+  els.mobileNavWrap.classList.remove('hidden');
+
+  let title = '';
+  let iconSvg = '';
+  let actionHtml = '';
+
+  if (state.activeView === 'api') {
+    title = t('navApiEndpoints');
+    iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+  } else if (state.activeView === 'settings') {
+    if (state.settingsTab === 'appearance') {
+      title = `${t('navSettings')} · ${t('navAppearance')}`;
+      iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>`;
+    } else if (state.settingsTab === 'install') {
+      title = `${t('navSettings')} · ${t('navInstall')}`;
+      iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6"/><path d="M9.5 10.5 12 13l2.5-2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>`;
+    } else {
+      title = `${t('navSettings')} · ${t('navAbout')}`;
+      iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8.5" r="0.8" fill="currentColor" stroke="none"/></svg>`;
+      actionHtml = `<button id="mob-btn-copy-diag" type="button" class="glass-btn mob-hdr-btn">📋 ${escapeHtml(t('aboutCopyDiag'))}</button>`;
+    }
+  } else {
+    const cat = state.categoriesDoc?.categories?.find((c) => c.id === state.activeCategoryId);
+    title = cat ? cat.name : t('navCategories');
+    iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+    if (cat) {
+      actionHtml = `<button id="mob-btn-add-item" type="button" class="glass-btn glass-btn-primary mob-hdr-btn">${escapeHtml(t('btnAddItem'))}</button>`;
+    }
+  }
+
+  els.mobileNavWrap.innerHTML = `
+    <div class="mob-screen-header">
+      <div class="mob-screen-title">
+        <span class="nav-icon" aria-hidden="true">${iconSvg}</span>
+        <span>${escapeHtml(title)}</span>
+      </div>
+      ${actionHtml ? `<div class="mob-header-actions">${actionHtml}</div>` : ''}
+    </div>
+  `;
+
+  document.getElementById('mob-btn-add-item')?.addEventListener('click', () => {
+    openAddItemModal(state.activeCategoryId);
+  });
+  document.getElementById('mob-btn-copy-diag')?.addEventListener('click', () => {
+    document.getElementById('btn-copy-diag')?.click();
+  });
 }
 
 function syncGitHubStatus() {
@@ -476,6 +534,8 @@ function renderSidebar() {
 }
 
 function renderMainView() {
+  renderMobileScreenHeader();
+
   if (state.activeView === 'api') {
     renderApiExplorer();
     return;
