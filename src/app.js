@@ -96,6 +96,8 @@ const els = {
   lblNavInstall: document.getElementById('lbl-nav-install'),
   lblNavAbout: document.getElementById('lbl-nav-about'),
   viewContent: document.getElementById('view-content'),
+  fabAddItem: document.getElementById('fab-add-item'),
+  lblFabAddItem: document.getElementById('lbl-fab-add-item'),
   modalBackdrop: document.getElementById('modal-backdrop'),
   modalDialog: document.getElementById('modal-dialog'),
   modalTitle: document.getElementById('modal-title'),
@@ -234,8 +236,28 @@ function syncStaticLabels() {
   els.navSettings?.querySelector('[data-settings-tab="install"]')?.setAttribute('title', t('navInstall'));
   els.navSettings?.querySelector('[data-settings-tab="about"]')?.setAttribute('title', t('navAbout'));
 
+  const fabLabel = t('btnAddItem').replace(/^\+\s*/, '');
+  if (els.lblFabAddItem) els.lblFabAddItem.textContent = fabLabel;
+  if (els.fabAddItem) {
+    els.fabAddItem.title = fabLabel;
+    els.fabAddItem.setAttribute('aria-label', fabLabel);
+  }
+
   syncGitHubStatus();
   syncSidebar();
+  syncFabVisibility();
+}
+
+function syncFabVisibility() {
+  if (!els.fabAddItem) return;
+  const hasActiveCategory = Boolean(
+    state.categoriesDoc?.categories?.some((c) => c.id === state.activeCategoryId)
+  );
+  const show =
+    state.activeView === 'category' &&
+    hasActiveCategory &&
+    !(isMobileViewport() && state.mobileMenuOpen);
+  els.fabAddItem.classList.toggle('hidden', !show);
 }
 
 function applyThemeAndAppearance() {
@@ -351,6 +373,7 @@ function syncSidebar() {
     : (collapsed ? t('navExpand') : t('navCollapse'));
 
   renderMobileScreenHeader();
+  syncFabVisibility();
 }
 
 function renderMobileScreenHeader() {
@@ -388,9 +411,6 @@ function renderMobileScreenHeader() {
     const cat = state.categoriesDoc?.categories?.find((c) => c.id === state.activeCategoryId);
     title = cat ? cat.name : t('navCategories');
     iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
-    if (cat) {
-      actionHtml = `<button id="mob-btn-add-item" type="button" class="glass-btn glass-btn-primary mob-hdr-btn">${escapeHtml(t('btnAddItem'))}</button>`;
-    }
   }
 
   els.mobileNavWrap.innerHTML = `
@@ -403,9 +423,6 @@ function renderMobileScreenHeader() {
     </div>
   `;
 
-  document.getElementById('mob-btn-add-item')?.addEventListener('click', () => {
-    openAddItemModal(state.activeCategoryId);
-  });
   document.getElementById('mob-btn-copy-diag')?.addEventListener('click', () => {
     document.getElementById('btn-copy-diag')?.click();
   });
@@ -543,6 +560,7 @@ function renderSidebar() {
 
 function renderMainView() {
   renderMobileScreenHeader();
+  syncFabVisibility();
 
   if (state.activeView === 'api') {
     renderApiExplorer();
@@ -609,9 +627,6 @@ function renderMainView() {
         <button id="btn-copy-cat-api" class="glass-btn" type="button" title="${escapeHtml(t('copyApiUrl'))}">
           <span>${escapeHtml(t('copyApiUrl'))}</span>
         </button>
-        <button id="btn-add-item" class="glass-btn glass-btn-primary" type="button">
-          <span>${escapeHtml(t('btnAddItem'))}</span>
-        </button>
       </div>
     </section>
 
@@ -626,10 +641,6 @@ function renderMainView() {
 
   document.getElementById('btn-copy-cat-api')?.addEventListener('click', () => {
     copyText(catSummary.endpoint, t('copyApiUrl'));
-  });
-
-  document.getElementById('btn-add-item')?.addEventListener('click', () => {
-    openAddItemModal(catSummary.id);
   });
 
   renderAssetCards(catSummary.id, catDoc, filteredItems);
@@ -1693,6 +1704,7 @@ function bindEvents() {
 
   els.btnGithubSettings.addEventListener('click', () => selectSettingsTab('github'));
   els.btnAddCategory.addEventListener('click', openAddCategoryModal);
+  els.fabAddItem?.addEventListener('click', () => openAddItemModal(state.activeCategoryId));
 
   els.navBtnApi.addEventListener('click', () => {
     state.activeView = 'api';
