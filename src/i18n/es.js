@@ -4,6 +4,7 @@ export const es = {
   navDeveloper: 'Desarrollador',
   navApiEndpoints: 'Endpoints API',
   navSettings: 'Ajustes',
+  navGithub: 'Acceso GitHub',
   navAppearance: 'Apariencia',
   navInstall: 'Instalar aplicación',
   navAbout: 'Versión y Dispositivo',

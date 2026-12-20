@@ -91,6 +91,7 @@ const els = {
   lblNavDev: document.getElementById('lbl-nav-dev'),
   lblNavApi: document.getElementById('lbl-nav-api'),
   lblNavSettings: document.getElementById('lbl-nav-settings'),
+  lblNavGithub: document.getElementById('lbl-nav-github'),
   lblNavAppearance: document.getElementById('lbl-nav-appearance'),
   lblNavInstall: document.getElementById('lbl-nav-install'),
   lblNavAbout: document.getElementById('lbl-nav-about'),
@@ -223,10 +224,12 @@ function syncStaticLabels() {
   if (els.lblNavApi) els.lblNavApi.textContent = t('navApiEndpoints');
   if (els.navBtnApi) els.navBtnApi.title = t('navApiEndpoints');
   if (els.lblNavSettings) els.lblNavSettings.textContent = t('navSettings');
+  if (els.lblNavGithub) els.lblNavGithub.textContent = t('navGithub');
   if (els.lblNavAppearance) els.lblNavAppearance.textContent = t('navAppearance');
   if (els.lblNavInstall) els.lblNavInstall.textContent = t('navInstall');
   if (els.lblNavAbout) els.lblNavAbout.textContent = t('navAbout');
 
+  els.navSettings?.querySelector('[data-settings-tab="github"]')?.setAttribute('title', t('navGithub'));
   els.navSettings?.querySelector('[data-settings-tab="appearance"]')?.setAttribute('title', t('navAppearance'));
   els.navSettings?.querySelector('[data-settings-tab="install"]')?.setAttribute('title', t('navInstall'));
   els.navSettings?.querySelector('[data-settings-tab="about"]')?.setAttribute('title', t('navAbout'));
@@ -367,7 +370,10 @@ function renderMobileScreenHeader() {
     title = t('navApiEndpoints');
     iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
   } else if (state.activeView === 'settings') {
-    if (state.settingsTab === 'appearance') {
+    if (state.settingsTab === 'github') {
+      title = `${t('navSettings')} · ${t('navGithub')}`;
+      iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`;
+    } else if (state.settingsTab === 'appearance') {
       title = `${t('navSettings')} · ${t('navAppearance')}`;
       iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>`;
     } else if (state.settingsTab === 'install') {
@@ -739,13 +745,120 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
 /* ---------- Settings Screens (Babel Echo parity) ---------- */
 
 function renderSettingsView() {
-  if (state.settingsTab === 'appearance') {
+  if (state.settingsTab === 'github') {
+    renderGitHubScreen();
+  } else if (state.settingsTab === 'appearance') {
     renderAppearanceScreen();
   } else if (state.settingsTab === 'install') {
     renderInstallScreen();
   } else {
     renderAboutScreen();
   }
+}
+
+function renderGitHubScreen() {
+  const cfg = getGitHubConfig();
+  const connected = isGitHubConfigured();
+
+  els.viewContent.innerHTML = `
+    <section class="settings-screen">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <h2 class="panel-title">🔑 ${escapeHtml(t('ghModalTitle'))}</h2>
+          <span class="view-badge" style="display:inline-flex;align-items:center;gap:6px;">
+            <span class="status-dot ${connected ? 'connected' : ''}"></span>
+            <span>${escapeHtml(connected ? t('githubConnected') : t('githubReadOnly'))}</span>
+          </span>
+        </div>
+        <p class="panel-sub">${escapeHtml(t('ghCalloutBody'))}</p>
+      </div>
+
+      <form id="form-github-settings" class="glass-card settings-subcard">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="gh-owner">${escapeHtml(t('ghOwner'))}</label>
+            <input id="gh-owner" class="glass-input mono" type="text" required value="${escapeHtml(cfg.owner)}" />
+          </div>
+          <div class="form-field">
+            <label for="gh-repo">${escapeHtml(t('ghRepo'))}</label>
+            <input id="gh-repo" class="glass-input mono" type="text" required value="${escapeHtml(cfg.repo)}" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="gh-branch">${escapeHtml(t('ghBranch'))}</label>
+            <input id="gh-branch" class="glass-input mono" type="text" required value="${escapeHtml(cfg.branch)}" />
+          </div>
+          <div class="form-field">
+            <label for="gh-token">${escapeHtml(t('ghToken'))}</label>
+            <input id="gh-token" class="glass-input mono" type="password" placeholder="github_pat_..." value="${escapeHtml(cfg.token)}" />
+          </div>
+        </div>
+
+        <div id="gh-test-result" class="form-hint"></div>
+
+        <div class="btn-row" style="justify-content:flex-end;">
+          ${cfg.token ? `<button id="btn-gh-disconnect" class="glass-btn glass-btn-danger" type="button">${escapeHtml(t('ghDisconnect'))}</button>` : ''}
+          <button id="btn-gh-test" class="glass-btn" type="button">${escapeHtml(t('ghTest'))}</button>
+          <button class="glass-btn glass-btn-primary" type="submit">${escapeHtml(t('btnSave'))}</button>
+        </div>
+      </form>
+
+      <div class="glass-card settings-subcard">
+        <strong style="font-size:13.5px;">${escapeHtml(t('ghCalloutLead'))}</strong>
+        <ol class="settings-desc" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px;">
+          <li>${escapeHtml(t('ghStep1'))}</li>
+          <li>${escapeHtml(t('ghStep2', { repo: cfg.repo }))}</li>
+          <li>${escapeHtml(t('ghStep3'))}</li>
+        </ol>
+        <div class="btn-row">
+          <a class="glass-btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Tokens ↗</a>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const getFormValues = () => ({
+    owner: document.getElementById('gh-owner').value.trim(),
+    repo: document.getElementById('gh-repo').value.trim(),
+    branch: document.getElementById('gh-branch').value.trim(),
+    token: document.getElementById('gh-token').value.trim()
+  });
+
+  const testResultEl = document.getElementById('gh-test-result');
+
+  document.getElementById('btn-gh-test')?.addEventListener('click', async () => {
+    const values = getFormValues();
+    if (!values.token) {
+      testResultEl.textContent = t('ghTestMissing');
+      return;
+    }
+    testResultEl.textContent = t('ghTestLoading');
+    try {
+      const res = await testGitHubConnection(values);
+      testResultEl.textContent = res.canPush
+        ? t('ghTestWriteOk', { repo: res.fullName })
+        : t('ghTestReadOnly', { repo: res.fullName });
+    } catch (err) {
+      testResultEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById('btn-gh-disconnect')?.addEventListener('click', () => {
+    clearGitHubToken();
+    syncGitHubStatus();
+    renderGitHubScreen();
+    showToast(t('toastGhDisconnected'), 'info');
+  });
+
+  document.getElementById('form-github-settings')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveGitHubConfig(getFormValues());
+    syncGitHubStatus();
+    renderGitHubScreen();
+    showToast(t('toastGhSaved'), 'success');
+  });
 }
 
 function renderAppearanceScreen() {
@@ -1229,106 +1342,12 @@ function openLightboxModal(categoryId, item) {
   document.getElementById('btn-lb-close')?.addEventListener('click', closeModal);
 }
 
-/* ---------- GitHub Settings Modal ---------- */
-
-function openGitHubSettingsModal() {
-  const cfg = getGitHubConfig();
-  openModal(
-    t('ghModalTitle'),
-    `
-      <div class="info-callout">
-        <strong>${escapeHtml(t('ghCalloutLead'))}</strong> ${escapeHtml(t('ghCalloutBody'))}
-        <ol>
-          <li>${escapeHtml(t('ghStep1'))}</li>
-          <li>${escapeHtml(t('ghStep2', { repo: cfg.repo }))}</li>
-          <li>${escapeHtml(t('ghStep3'))}</li>
-        </ol>
-      </div>
-
-      <form id="form-github-settings" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="form-row">
-          <div class="form-field">
-            <label for="gh-owner">${escapeHtml(t('ghOwner'))}</label>
-            <input id="gh-owner" class="glass-input mono" type="text" required value="${escapeHtml(cfg.owner)}" />
-          </div>
-          <div class="form-field">
-            <label for="gh-repo">${escapeHtml(t('ghRepo'))}</label>
-            <input id="gh-repo" class="glass-input mono" type="text" required value="${escapeHtml(cfg.repo)}" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-field">
-            <label for="gh-branch">${escapeHtml(t('ghBranch'))}</label>
-            <input id="gh-branch" class="glass-input mono" type="text" required value="${escapeHtml(cfg.branch)}" />
-          </div>
-          <div class="form-field">
-            <label for="gh-token">${escapeHtml(t('ghToken'))}</label>
-            <input id="gh-token" class="glass-input mono" type="password" placeholder="github_pat_..." value="${escapeHtml(cfg.token)}" />
-          </div>
-        </div>
-
-        <div id="gh-test-result" class="form-hint"></div>
-
-        <div class="modal-footer">
-          ${cfg.token ? `<button id="btn-gh-disconnect" class="glass-btn glass-btn-danger" type="button">${escapeHtml(t('ghDisconnect'))}</button>` : ''}
-          <button id="btn-gh-test" class="glass-btn" type="button">${escapeHtml(t('ghTest'))}</button>
-          <button class="glass-btn glass-btn-primary" type="submit">${escapeHtml(t('btnSave'))}</button>
-        </div>
-      </form>
-    `
-  );
-
-  const getFormValues = () => ({
-    owner: document.getElementById('gh-owner').value.trim(),
-    repo: document.getElementById('gh-repo').value.trim(),
-    branch: document.getElementById('gh-branch').value.trim(),
-    token: document.getElementById('gh-token').value.trim()
-  });
-
-  const testResultEl = document.getElementById('gh-test-result');
-
-  document.getElementById('btn-gh-test')?.addEventListener('click', async () => {
-    const values = getFormValues();
-    if (!values.token) {
-      testResultEl.textContent = t('ghTestMissing');
-      return;
-    }
-    testResultEl.textContent = t('ghTestLoading');
-    try {
-      const res = await testGitHubConnection(values);
-      testResultEl.textContent = res.canPush
-        ? t('ghTestWriteOk', { repo: res.fullName })
-        : t('ghTestReadOnly', { repo: res.fullName });
-    } catch (err) {
-      testResultEl.textContent = err.message;
-    }
-  });
-
-  document.getElementById('btn-gh-disconnect')?.addEventListener('click', () => {
-    clearGitHubToken();
-    syncGitHubStatus();
-    renderMainView();
-    showToast(t('toastGhDisconnected'), 'info');
-    closeModal();
-  });
-
-  document.getElementById('form-github-settings')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    saveGitHubConfig(getFormValues());
-    syncGitHubStatus();
-    renderMainView();
-    showToast(t('toastGhSaved'), 'success');
-    closeModal();
-  });
-}
-
 /* ---------- Add Category Modal ---------- */
 
 function openAddCategoryModal() {
   if (!isGitHubConfigured()) {
     showToast(t('toastNeedTokenCat'), 'info');
-    openGitHubSettingsModal();
+    selectSettingsTab('github');
     return;
   }
 
@@ -1424,7 +1443,7 @@ function openAddCategoryModal() {
 function openAddItemModal(defaultCategoryId) {
   if (!isGitHubConfigured()) {
     showToast(t('toastNeedTokenItem'), 'info');
-    openGitHubSettingsModal();
+    selectSettingsTab('github');
     return;
   }
 
@@ -1672,7 +1691,7 @@ function bindEvents() {
     showToast(t('toastRefreshed'), 'info');
   });
 
-  els.btnGithubSettings.addEventListener('click', openGitHubSettingsModal);
+  els.btnGithubSettings.addEventListener('click', () => selectSettingsTab('github'));
   els.btnAddCategory.addEventListener('click', openAddCategoryModal);
 
   els.navBtnApi.addEventListener('click', () => {
