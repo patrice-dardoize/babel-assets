@@ -65,6 +65,7 @@ const state = {
 
 const els = {
   appContainer: document.getElementById('app-container'),
+  appBody: document.getElementById('app-body'),
   topbar: document.getElementById('app-topbar'),
   mobileNavWrap: document.getElementById('mobile-nav-wrap'),
   backdrop: document.getElementById('app-backdrop'),
@@ -333,7 +334,8 @@ function syncSidebar() {
 
   els.leftNav.classList.toggle('collapsed', !mobile && collapsed);
   els.leftNav.classList.toggle('mobile-open', mobile && state.mobileMenuOpen);
-  els.sidebarScrim.classList.toggle('hidden', !(mobile && state.mobileMenuOpen));
+  els.appBody?.classList.toggle('mobile-menu-open', mobile && state.mobileMenuOpen);
+  els.sidebarScrim.classList.toggle('hidden', true);
 
   if (els.btnNavCollapse) {
     els.btnNavCollapse.textContent = collapsed ? '»' : '«';
