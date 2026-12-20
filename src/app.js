@@ -75,9 +75,6 @@ const els = {
   btnToggleSidebar: document.getElementById('btn-toggle-sidebar'),
   btnNavCollapse: document.getElementById('btn-nav-collapse'),
   btnRefresh: document.getElementById('btn-refresh'),
-  btnThemeToggle: document.getElementById('btn-theme-toggle'),
-  themeIconSun: document.getElementById('theme-icon-sun'),
-  themeIconMoon: document.getElementById('theme-icon-moon'),
   btnGithubSettings: document.getElementById('btn-github-settings'),
   githubStatusDot: document.getElementById('github-status-dot'),
   githubStatusLabel: document.getElementById('github-status-label'),
@@ -218,7 +215,6 @@ function syncStaticLabels() {
   if (els.lblBrandSubtitle) els.lblBrandSubtitle.textContent = t('appSubtitle');
   if (els.lblResetBackdrop) els.lblResetBackdrop.textContent = t('resetBackdrop');
   if (els.btnRefresh) els.btnRefresh.title = t('refreshCatalog');
-  if (els.btnThemeToggle) els.btnThemeToggle.title = t('toggleTheme');
   if (els.btnGithubSettings) els.btnGithubSettings.title = t('githubConfigureTitle');
   if (els.btnAddCategory) els.btnAddCategory.title = t('addCategoryTitle');
   if (els.lblNavCategories) els.lblNavCategories.textContent = t('navCategories');
@@ -274,8 +270,6 @@ function applyThemeAndAppearance() {
   root.setAttribute('data-accent', accentKey);
 
   const isLight = theme === 'light';
-  els.themeIconSun.classList.toggle('hidden', !isLight);
-  els.themeIconMoon.classList.toggle('hidden', isLight);
 
   root.style.setProperty('--accent-hex', acc.hex);
   root.style.setProperty('--accent-soft', acc.soft);
@@ -1682,16 +1676,6 @@ function bindEvents() {
   els.sidebarScrim.addEventListener('click', () => {
     state.mobileMenuOpen = false;
     syncSidebar();
-  });
-
-  els.btnThemeToggle.addEventListener('click', () => {
-    const resolved = resolveThemeSetting(state.appearance.theme);
-    state.appearance.theme = resolved === 'light' ? 'dark' : 'light';
-    saveAppearanceSettings();
-    applyThemeAndAppearance();
-    if (state.activeView === 'settings' && state.settingsTab === 'appearance') {
-      renderAppearanceScreen();
-    }
   });
 
   els.btnResetBackdrop.addEventListener('click', () => setLiveBackdrop(null));

@@ -28,7 +28,7 @@ export const fr = {
   defaultCategoryDesc: 'Ressources média partagées hébergées sur GitHub Pages.',
   filterPlaceholder: 'Filtrer les items...',
   copyApiUrl: "Copier l'URL API",
-  btnAddItem: '+ Ajouter un item',
+  btnAddItem: '+ Ajouter',
   emptyCategoryTitle: 'Cette catégorie est vide',
   emptyCategorySub: 'Déposez une image pour générer automatiquement les versions WebP 4K, FullHD et Miniature.',
   btnAddFirstItem: '+ Ajouter le premier item',

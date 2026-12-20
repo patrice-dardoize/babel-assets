@@ -28,7 +28,7 @@ export const en = {
   defaultCategoryDesc: 'Shared media assets hosted on GitHub Pages.',
   filterPlaceholder: 'Filter items...',
   copyApiUrl: 'Copy API URL',
-  btnAddItem: '+ Add Item',
+  btnAddItem: '+ Add',
   emptyCategoryTitle: 'This category is empty',
   emptyCategorySub: 'Upload an image to automatically generate 4K, FullHD and Thumbnail WebP variants.',
   btnAddFirstItem: '+ Add First Item',

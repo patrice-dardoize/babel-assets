@@ -5,7 +5,7 @@
     "name": "Wallpapers",
     "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho"
   },
-  "updatedAt": "2026-12-20T18:58:17.232Z",
+  "updatedAt": "2026-12-20T20:01:21.294Z",
   "items": [
     {
       "id": "spring",
@@ -228,6 +228,34 @@
           "format": "webp",
           "sizeBytes": 11974,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "createdAt": "2026-12-20T20:01:21.294Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 476824,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 171298,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 13424,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/thumbnail.webp"
         }
       }
     }

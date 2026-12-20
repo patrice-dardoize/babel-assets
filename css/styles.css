@@ -1227,7 +1227,8 @@ a { color: inherit; text-decoration: none; }
   .upload-preview-box { grid-template-columns: 1fr; }
   .gen-layout-grid { grid-template-columns: 1fr !important; }
   .settings-screen > div:first-child .panel-title,
-  .settings-screen > .panel-header .panel-header-top {
+  .settings-screen > .panel-header .panel-header-top,
+  .view-header .view-title {
     display: none;
   }
   .fab-action {
