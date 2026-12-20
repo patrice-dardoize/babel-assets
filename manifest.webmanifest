@@ -1,0 +1,30 @@
+{
+  "name": "Babel Assets — Shared Media & Wallpapers",
+  "short_name": "Babel Assets",
+  "description": "Liquid Glass PWA & static JSON API hosting wallpapers and shared assets for BabelHub, BabelFlickr and BabelEcho.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b132b",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

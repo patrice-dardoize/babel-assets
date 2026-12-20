@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="babel-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b132b"/>
+      <stop offset="50%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="babel-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.68)"/>
+      <stop offset="50%" stop-color="rgba(125,211,252,0.35)"/>
+      <stop offset="100%" stop-color="rgba(196,181,253,0.55)"/>
+    </linearGradient>
+    <linearGradient id="asset-card" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="52%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="asset-mountain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.72"/>
+    </linearGradient>
+    <clipPath id="babel-hex-clip">
+      <path d="M224 38 Q256 20 288 38 L442 126 Q474 144 474 180 L474 332 Q474 368 442 386 L288 474 Q256 492 224 474 L70 386 Q38 368 38 332 L38 180 Q38 144 70 126 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Common Babel Underlay (soft hexagon Liquid Glass) -->
+  <g id="babel-underlay">
+    <g clip-path="url(#babel-hex-clip)">
+      <path d="M224 38 Q256 20 288 38 L442 126 Q474 144 474 180 L474 332 Q474 368 442 386 L288 474 Q256 492 224 474 L70 386 Q38 368 38 332 L38 180 Q38 144 70 126 Z" fill="url(#babel-bg)"/>
+      <circle cx="135" cy="130" r="145" fill="#38bdf8" opacity="0.34"/>
+      <circle cx="385" cy="390" r="155" fill="#a855f7" opacity="0.32"/>
+      <path d="M230 74 Q256 59 282 74 L412 148 Q438 163 438 192 L438 320 Q438 349 412 364 L282 438 Q256 453 230 438 L100 364 Q74 349 74 320 L74 192 Q74 163 100 148 Z" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.28)" stroke-width="5"/>
+    </g>
+    <path d="M224 38 Q256 20 288 38 L442 126 Q474 144 474 180 L474 332 Q474 368 442 386 L288 474 Q256 492 224 474 L70 386 Q38 368 38 332 L38 180 Q38 144 70 126 Z" fill="none" stroke="url(#babel-rim)" stroke-width="10"/>
+  </g>
+
+  <!-- Babel Assets Overlay (Stacked media frames + landscape horizon) -->
+  <g id="babel-assets-overlay">
+    <!-- Back stacked card -->
+    <rect x="164" y="132" width="214" height="162" rx="24" transform="rotate(7 271 213)" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.52)" stroke-width="8"/>
+    <!-- Front Liquid Glass media frame -->
+    <rect x="132" y="168" width="232" height="176" rx="26" fill="url(#asset-card)" stroke="#ffffff" stroke-width="10"/>
+    <!-- Sun / highlight orb -->
+    <circle cx="196" cy="222" r="22" fill="#ffffff" opacity="0.95"/>
+    <!-- Mountain / wallpaper silhouette -->
+    <path d="M150 324 L218 248 Q228 237 238 248 L272 286 L296 260 Q306 249 316 260 L346 324 Z" fill="url(#asset-mountain)"/>
+  </g>
+</svg>
