@@ -1,4 +1,11 @@
-import { DEFAULT_CONFIG, STORAGE_KEYS } from './config.js';
+import {
+  ACCENT_PRESETS,
+  BUILTIN_WALLPAPERS,
+  DEFAULT_APPEARANCE,
+  DEFAULT_CONFIG,
+  STORAGE_KEYS
+} from './config.js';
+import { renderQrSvg } from './core/qr.js';
 import {
   addItemToCategory,
   createCategory,
@@ -22,19 +29,41 @@ import {
   slugify
 } from './services/imageProcessor.js';
 
+const UI_STYLE_ICONS = {
+  modern: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/></svg>`,
+  classic: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="14" x2="16" y2="14"/></svg>`
+};
+
+const THEME_ICONS = {
+  auto: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" opacity="0.35"/></svg>`,
+  light: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+  dark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
+};
+
+const VIEWMODE_ICONS = {
+  cards: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+  list: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  compact: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="4" rx="1"/><rect x="10" y="4" width="5" height="4" rx="1"/><rect x="17" y="4" width="4" height="4" rx="1"/><rect x="3" y="10" width="5" height="4" rx="1"/><rect x="10" y="10" width="5" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="5" height="4" rx="1"/><rect x="10" y="16" width="5" height="4" rx="1"/><rect x="17" y="16" width="4" height="4" rx="1"/></svg>`
+};
+
 const state = {
   categoriesDoc: null,
   categoryCache: new Map(),
-  immediatePreviews: new Map(), // `${categoryId}/${itemId}` -> { 4k, fullhd, thumbnail }
-  activeView: 'category', // 'category' | 'api'
+  immediatePreviews: new Map(),
+  activeView: 'category', // 'category' | 'api' | 'settings'
   activeCategoryId: 'wallpapers',
+  settingsTab: 'appearance', // 'appearance' | 'install' | 'about'
   searchQuery: '',
   sidebarOpen: window.innerWidth > 820,
-  customBackdrop: null,
+  previewBackdropUrl: null,
+  deferredInstallPrompt: null,
+  appearance: loadAppearanceSettings(),
   loading: false
 };
 
 const els = {
+  appContainer: document.getElementById('app-container'),
+  topbar: document.getElementById('app-topbar'),
   backdrop: document.getElementById('app-backdrop'),
   btnResetBackdrop: document.getElementById('btn-reset-backdrop'),
   btnToggleSidebar: document.getElementById('btn-toggle-sidebar'),
@@ -50,12 +79,14 @@ const els = {
   navCategories: document.getElementById('nav-categories'),
   btnAddCategory: document.getElementById('btn-add-category'),
   navBtnApi: document.getElementById('nav-btn-api'),
+  navSettings: document.getElementById('nav-settings'),
   viewContent: document.getElementById('view-content'),
   modalBackdrop: document.getElementById('modal-backdrop'),
   modalDialog: document.getElementById('modal-dialog'),
   modalTitle: document.getElementById('modal-title'),
   modalBody: document.getElementById('modal-body'),
   btnModalClose: document.getElementById('btn-modal-close'),
+  inputCustomWp: document.getElementById('input-custom-wp'),
   toastContainer: document.getElementById('toast-container')
 };
 
@@ -85,9 +116,9 @@ function showToast(message, type = 'info') {
 async function copyText(text, label = 'URL') {
   try {
     await navigator.clipboard.writeText(text);
-    showToast(`${label} copied to clipboard`, 'success');
+    showToast(`${label} copié dans le presse-papiers`, 'success');
   } catch {
-    showToast('Unable to copy to clipboard', 'error');
+    showToast('Impossible de copier dans le presse-papiers', 'error');
   }
 }
 
@@ -98,32 +129,161 @@ function getDisplayImageUrl(categoryId, item, dimKey) {
   return resolvePreviewUrl(url);
 }
 
-/* ---------- Theme & Backdrop ---------- */
-
-function initTheme() {
-  const saved = localStorage.getItem(STORAGE_KEYS.theme) || 'dark';
-  applyTheme(saved);
+function detectPlatform() {
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS / iPadOS';
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
+  if (/Linux/i.test(ua)) return 'Linux';
+  return 'Autre';
 }
 
-function applyTheme(theme) {
+function supportsWebpEncoding() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 2;
+    c.height = 2;
+    return c.toDataURL('image/webp').startsWith('data:image/webp');
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Appearance & Theme Engine (Babel Echo / Babel Hub parity) ---------- */
+
+function loadAppearanceSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.appearance);
+    if (raw) {
+      return { ...DEFAULT_APPEARANCE, ...JSON.parse(raw) };
+    }
+  } catch { /* ignore */ }
+
+  // Migrate legacy theme key if present
+  const legacyTheme = localStorage.getItem(STORAGE_KEYS.theme);
+  return {
+    ...DEFAULT_APPEARANCE,
+    theme: legacyTheme === 'light' || legacyTheme === 'dark' ? legacyTheme : DEFAULT_APPEARANCE.theme
+  };
+}
+
+function saveAppearanceSettings() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.appearance, JSON.stringify(state.appearance));
+  } catch {
+    showToast('Impossible d\'enregistrer le fond personnalisé (image trop lourde)', 'error');
+  }
+}
+
+function resolveThemeSetting(setting) {
+  if (setting === 'light' || setting === 'dark') return setting;
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function resolveAccentKey(key) {
+  return ACCENT_PRESETS[key] ? key : 'teal';
+}
+
+function getAssetWallpaperUrl(wpId) {
+  if (!wpId?.startsWith('asset:')) return null;
+  const itemId = wpId.slice('asset:'.length);
+  const wpDoc = state.categoryCache.get('wallpapers');
+  const item = wpDoc?.items?.find((it) => it.id === itemId);
+  if (!item) return null;
+  return getDisplayImageUrl('wallpapers', item, 'fullhd') || getDisplayImageUrl('wallpapers', item, '4k');
+}
+
+function applyThemeAndAppearance() {
+  const root = document.documentElement;
+  const theme = resolveThemeSetting(state.appearance.theme);
+  const isClassic = state.appearance.uiStyle === 'classic';
+  const accentKey = resolveAccentKey(state.appearance.accent);
+  const acc = ACCENT_PRESETS[accentKey];
+
+  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-ui-style', isClassic ? 'classic' : 'modern');
+  root.setAttribute('data-accent', accentKey);
+
+  // Sync topbar theme icon
   const isLight = theme === 'light';
-  document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
   els.themeIconSun.classList.toggle('hidden', !isLight);
   els.themeIconMoon.classList.toggle('hidden', isLight);
-  localStorage.setItem(STORAGE_KEYS.theme, isLight ? 'light' : 'dark');
+
+  // Dynamic accent tokens
+  root.style.setProperty('--accent-hex', acc.hex);
+  root.style.setProperty('--accent-soft', acc.soft);
+  root.style.setProperty('--accent-soft-light', acc.softLight);
+  root.style.setProperty('--accent-border', acc.border);
+  root.style.setProperty('--accent-border-light', acc.borderLight);
+  root.style.setProperty('--accent-text-light', acc.fgLight);
+  root.style.setProperty('--accent-text-dark', acc.fgDark);
+  root.style.setProperty('--accent-ring', acc.ring);
+  root.style.setProperty('--accent-grad', acc.grad);
+
+  // Interface zoom (85%..120%)
+  const zoom = Math.max(85, Math.min(120, Number(state.appearance.uiZoom) || 100));
+  root.style.setProperty('--ui-zoom-scale', String(zoom / 100));
+  if (els.appContainer) els.appContainer.style.zoom = `${zoom}%`;
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f1f5f9' : '#0f172a');
+
+  // Clear previous wallpaper classes & inline styles
+  const builtinClasses = BUILTIN_WALLPAPERS.map((w) => w.cls);
+  [els.backdrop, els.topbar].forEach((el) => {
+    if (!el) return;
+    builtinClasses.forEach((cls) => el.classList.remove(cls));
+    el.style.backgroundImage = '';
+    el.style.backgroundSize = '';
+    el.style.backgroundPosition = '';
+    el.style.backgroundRepeat = '';
+  });
+
+  const wp = state.appearance.wallpaper || 'wp-aurora';
+  const builtin = BUILTIN_WALLPAPERS.find((w) => w.id === wp);
+  const isWpLight =
+    !state.previewBackdropUrl &&
+    !state.appearance.customWallpaper &&
+    Boolean(builtin?.light);
+
+  root.setAttribute('data-backdrop-tone', isWpLight ? 'light' : 'dark');
+  if (els.topbar) {
+    if (isClassic) els.topbar.dataset.topbarTone = isWpLight ? 'light' : 'dark';
+    else delete els.topbar.dataset.topbarTone;
+  }
+
+  const applyCover = (el, url) => {
+    if (!el || !url) return;
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = 'cover';
+    el.style.backgroundPosition = 'center';
+    el.style.backgroundRepeat = 'no-repeat';
+  };
+
+  const target = isClassic ? els.topbar : els.backdrop;
+  if (target) {
+    if (state.previewBackdropUrl) {
+      applyCover(target, state.previewBackdropUrl);
+    } else if (state.appearance.customWallpaper) {
+      applyCover(target, state.appearance.customWallpaper);
+    } else if (wp.startsWith('asset:')) {
+      const assetUrl = getAssetWallpaperUrl(wp);
+      if (assetUrl) applyCover(target, assetUrl);
+      else target.classList.add('wp-aurora');
+    } else if (builtin) {
+      target.classList.add(builtin.cls);
+    } else {
+      target.classList.add('wp-aurora');
+    }
+  }
+
+  els.btnResetBackdrop.classList.toggle('hidden', !state.previewBackdropUrl);
 }
 
 function setLiveBackdrop(imageUrl) {
-  state.customBackdrop = imageUrl;
-  if (imageUrl) {
-    els.backdrop.classList.remove('wp-aurora');
-    els.backdrop.style.backgroundImage = `url("${imageUrl}")`;
-    els.btnResetBackdrop.classList.remove('hidden');
-  } else {
-    els.backdrop.style.backgroundImage = '';
-    els.backdrop.classList.add('wp-aurora');
-    els.btnResetBackdrop.classList.add('hidden');
-  }
+  state.previewBackdropUrl = imageUrl || null;
+  applyThemeAndAppearance();
 }
 
 /* ---------- Sidebar & GitHub Status ---------- */
@@ -155,10 +315,23 @@ async function loadCatalog({ preferLive = false } = {}) {
       state.activeCategoryId = categories[0].id;
     }
 
+    // Always load wallpapers category too so Appearance screen can display live wallpapers
+    const toFetch = new Set();
     if (state.activeCategoryId && categories.some((c) => c.id === state.activeCategoryId)) {
-      const catDoc = await fetchCategoryItems(state.activeCategoryId, { preferLive });
-      state.categoryCache.set(state.activeCategoryId, catDoc);
+      toFetch.add(state.activeCategoryId);
     }
+    if (categories.some((c) => c.id === 'wallpapers')) {
+      toFetch.add('wallpapers');
+    }
+
+    await Promise.all(
+      [...toFetch].map(async (catId) => {
+        const doc = await fetchCategoryItems(catId, { preferLive });
+        state.categoryCache.set(catId, doc);
+      })
+    );
+
+    applyThemeAndAppearance();
   } catch (err) {
     showToast(err.message || 'Failed to load catalog', 'error');
   } finally {
@@ -196,6 +369,19 @@ async function selectCategory(categoryId) {
   renderMainView();
 }
 
+function selectSettingsTab(tabId) {
+  state.activeView = 'settings';
+  state.settingsTab = tabId;
+
+  if (window.innerWidth <= 820) {
+    state.sidebarOpen = false;
+    syncSidebar();
+  }
+
+  renderSidebar();
+  renderMainView();
+}
+
 /* ---------- Rendering ---------- */
 
 function renderSidebar() {
@@ -230,11 +416,21 @@ function renderSidebar() {
   }
 
   els.navBtnApi.classList.toggle('active', state.activeView === 'api');
+
+  els.navSettings?.querySelectorAll('[data-settings-tab]').forEach((btn) => {
+    const isAct = state.activeView === 'settings' && state.settingsTab === btn.dataset.settingsTab;
+    btn.classList.toggle('active', isAct);
+  });
 }
 
 function renderMainView() {
   if (state.activeView === 'api') {
     renderApiExplorer();
+    return;
+  }
+
+  if (state.activeView === 'settings') {
+    renderSettingsView();
     return;
   }
 
@@ -341,8 +537,9 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
     return;
   }
 
+  const viewMode = state.appearance.viewMode || 'cards';
   const grid = document.createElement('div');
-  grid.className = 'assets-grid';
+  grid.className = `assets-grid${viewMode === 'list' ? ' view-list' : viewMode === 'compact' ? ' view-compact' : ''}`;
 
   for (const item of items) {
     const thumbSrc = getDisplayImageUrl(categoryId, item, 'thumbnail') || getDisplayImageUrl(categoryId, item, 'fullhd');
@@ -395,7 +592,6 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
       </div>
     `;
 
-    // Bind events on card
     card.querySelectorAll('[data-copy-url]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -407,7 +603,7 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
       e.stopPropagation();
       const fullUrl = getDisplayImageUrl(categoryId, item, 'fullhd') || getDisplayImageUrl(categoryId, item, '4k');
       setLiveBackdrop(fullUrl);
-      showToast(`Previewing "${item.name}" as backdrop`, 'success');
+      showToast(`Aperçu de "${item.name}" en fond d'écran`, 'success');
     });
 
     card.querySelector('[data-preview-item]')?.addEventListener('click', () => {
@@ -425,6 +621,331 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
   wrap.innerHTML = '';
   wrap.appendChild(grid);
 }
+
+/* ---------- Settings Screens (Babel Echo parity) ---------- */
+
+function renderSettingsView() {
+  if (state.settingsTab === 'appearance') {
+    renderAppearanceScreen();
+  } else if (state.settingsTab === 'install') {
+    renderInstallScreen();
+  } else {
+    renderAboutScreen();
+  }
+}
+
+function renderAppearanceScreen() {
+  const curUiStyle = state.appearance.uiStyle === 'classic' ? 'classic' : 'modern';
+  const curTheme = state.appearance.theme || 'auto';
+  const curViewMode = state.appearance.viewMode || 'cards';
+  const curAccent = resolveAccentKey(state.appearance.accent);
+  const curZoom = Math.max(85, Math.min(120, Number(state.appearance.uiZoom) || 100));
+
+  const renderTileBtn = ({ active, attr, val, icon, label, title = '' }) => `
+    <button type="button" class="appearance-tile-btn ${active ? 'active' : ''}" data-${attr}="${escapeHtml(val)}"${title ? ` title="${escapeHtml(title)}"` : ''}>
+      ${icon}
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;">${escapeHtml(label)}</span>
+    </button>
+  `;
+
+  // Built-in Babel gradient wallpapers
+  const builtinCards = BUILTIN_WALLPAPERS.map((w) => {
+    const isAct = !state.appearance.customWallpaper && state.appearance.wallpaper === w.id;
+    return `
+      <button type="button" class="wp-card ${isAct ? 'active' : ''}" data-wp="${escapeHtml(w.id)}">
+        <div class="wp-card-thumb ${escapeHtml(w.cls)}"></div>
+        <div class="wp-card-cap">${escapeHtml(w.label)}</div>
+      </button>
+    `;
+  }).join('');
+
+  // Dynamic wallpapers hosted by Babel Assets itself
+  const hostedWallpapers = state.categoryCache.get('wallpapers')?.items || [];
+  const hostedCards = hostedWallpapers.map((item) => {
+    const wpId = `asset:${item.id}`;
+    const isAct = !state.appearance.customWallpaper && state.appearance.wallpaper === wpId;
+    const thumbUrl = getDisplayImageUrl('wallpapers', item, 'thumbnail');
+    return `
+      <button type="button" class="wp-card ${isAct ? 'active' : ''}" data-wp="${escapeHtml(wpId)}">
+        <div class="wp-card-thumb" style="background-image:url('${escapeHtml(thumbUrl)}');"></div>
+        <div class="wp-card-cap">${escapeHtml(item.name)}</div>
+      </button>
+    `;
+  }).join('');
+
+  const hasCustom = Boolean(state.appearance.customWallpaper);
+  const customThumbStyle = hasCustom
+    ? `style="background-image:url('${escapeHtml(state.appearance.customWallpaper)}');"`
+    : '';
+  const customCard = `
+    <div class="wp-card wp-card-custom ${hasCustom ? 'active' : ''}" data-pick-custom-wp="true" role="button" tabindex="0">
+      <div class="wp-card-thumb" ${customThumbStyle}>
+        ${hasCustom ? '' : '<span class="wp-card-custom-plus">+</span>'}
+        ${hasCustom ? '<button type="button" class="wp-swatch-clear" data-clear-custom-wp="true" title="Supprimer le fond personnalisé">✕</button>' : ''}
+      </div>
+      <div class="wp-card-cap">Personnalisé</div>
+    </div>
+  `;
+
+  els.viewContent.innerHTML = `
+    <section class="settings-screen">
+      <div>
+        <h2 class="panel-title">🎨 Apparence</h2>
+      </div>
+
+      <div class="gen-layout-grid">
+        <!-- Left Column -->
+        <div class="gen-left-col">
+          <div class="appearance-section">
+            <span class="field-label">Style d'interface</span>
+            <div class="appearance-tile-grid-2">
+              ${renderTileBtn({ active: curUiStyle === 'modern', attr: 'set-uistyle', val: 'modern', icon: UI_STYLE_ICONS.modern, label: 'Moderne' })}
+              ${renderTileBtn({ active: curUiStyle === 'classic', attr: 'set-uistyle', val: 'classic', icon: UI_STYLE_ICONS.classic, label: 'Classique' })}
+            </div>
+          </div>
+
+          <div class="appearance-section">
+            <span class="field-label">Thème</span>
+            <div class="appearance-tile-grid-3">
+              ${renderTileBtn({ active: curTheme === 'auto', attr: 'set-theme', val: 'auto', icon: THEME_ICONS.auto, label: 'Auto', title: 'Automatique (système)' })}
+              ${renderTileBtn({ active: curTheme === 'light', attr: 'set-theme', val: 'light', icon: THEME_ICONS.light, label: 'Clair' })}
+              ${renderTileBtn({ active: curTheme === 'dark', attr: 'set-theme', val: 'dark', icon: THEME_ICONS.dark, label: 'Sombre' })}
+            </div>
+          </div>
+
+          <div class="appearance-section">
+            <span class="field-label">Mode d'affichage</span>
+            <div class="appearance-tile-grid-3">
+              ${renderTileBtn({ active: curViewMode === 'cards', attr: 'set-viewmode', val: 'cards', icon: VIEWMODE_ICONS.cards, label: 'Cartes' })}
+              ${renderTileBtn({ active: curViewMode === 'list', attr: 'set-viewmode', val: 'list', icon: VIEWMODE_ICONS.list, label: 'Liste' })}
+              ${renderTileBtn({ active: curViewMode === 'compact', attr: 'set-viewmode', val: 'compact', icon: VIEWMODE_ICONS.compact, label: 'Compact' })}
+            </div>
+          </div>
+
+          <div class="appearance-section">
+            <span class="field-label">Couleur d'accent</span>
+            <div class="glass-panel accent-swatch-bar">
+              ${Object.entries(ACCENT_PRESETS)
+                .map(([key, cfg]) => `
+                  <button type="button" class="accent-swatch-btn ${curAccent === key ? 'active' : ''}" data-set-accent="${key}" style="background:${cfg.hex};" title="${escapeHtml(cfg.label)}"></button>
+                `)
+                .join('')}
+            </div>
+          </div>
+
+          <div class="appearance-section">
+            <span class="field-label">Zoom d'interface</span>
+            <div class="zoom-control-row">
+              <button id="btn-zoom-dec" type="button" class="glass-panel zoom-step-btn" title="Réduire">−</button>
+              <span id="lbl-zoom-val" class="glass-panel zoom-val-box">${curZoom} %</span>
+              <button id="btn-zoom-inc" type="button" class="glass-panel zoom-step-btn" title="Agrandir">+</button>
+              <button id="btn-zoom-reset" type="button" class="glass-panel zoom-reset-btn">Réinit.</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Framed Wallpaper Gallery -->
+        <div class="gen-right-col">
+          <span class="field-label">Fond d'écran</span>
+          <div class="wallpaper-grid">
+            ${builtinCards}
+            ${hostedCards}
+            ${customCard}
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  // Bind Appearance controls
+  els.viewContent.querySelectorAll('[data-set-uistyle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.appearance.uiStyle = btn.dataset.setUistyle;
+      saveAppearanceSettings();
+      applyThemeAndAppearance();
+      renderAppearanceScreen();
+    });
+  });
+
+  els.viewContent.querySelectorAll('[data-set-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.appearance.theme = btn.dataset.setTheme;
+      saveAppearanceSettings();
+      applyThemeAndAppearance();
+      renderAppearanceScreen();
+    });
+  });
+
+  els.viewContent.querySelectorAll('[data-set-viewmode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.appearance.viewMode = btn.dataset.setViewmode;
+      saveAppearanceSettings();
+      renderAppearanceScreen();
+    });
+  });
+
+  els.viewContent.querySelectorAll('[data-set-accent]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.appearance.accent = btn.dataset.setAccent;
+      saveAppearanceSettings();
+      applyThemeAndAppearance();
+      renderAppearanceScreen();
+    });
+  });
+
+  const updateZoom = (val) => {
+    state.appearance.uiZoom = Math.max(85, Math.min(120, val));
+    saveAppearanceSettings();
+    applyThemeAndAppearance();
+    const lbl = document.getElementById('lbl-zoom-val');
+    if (lbl) lbl.textContent = `${state.appearance.uiZoom} %`;
+  };
+
+  document.getElementById('btn-zoom-dec')?.addEventListener('click', () => updateZoom((state.appearance.uiZoom || 100) - 5));
+  document.getElementById('btn-zoom-inc')?.addEventListener('click', () => updateZoom((state.appearance.uiZoom || 100) + 5));
+  document.getElementById('btn-zoom-reset')?.addEventListener('click', () => updateZoom(100));
+
+  els.viewContent.querySelectorAll('[data-wp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.previewBackdropUrl = null;
+      state.appearance.customWallpaper = '';
+      state.appearance.wallpaper = btn.dataset.wp;
+      saveAppearanceSettings();
+      applyThemeAndAppearance();
+      renderAppearanceScreen();
+    });
+  });
+
+  const customClearBtn = els.viewContent.querySelector('[data-clear-custom-wp]');
+  customClearBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.appearance.customWallpaper = '';
+    saveAppearanceSettings();
+    applyThemeAndAppearance();
+    renderAppearanceScreen();
+  });
+
+  const customPickCard = els.viewContent.querySelector('[data-pick-custom-wp]');
+  customPickCard?.addEventListener('click', () => els.inputCustomWp?.click());
+}
+
+function renderInstallScreen() {
+  const appUrl =
+    window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')
+      ? window.location.origin + window.location.pathname
+      : `${DEFAULT_CONFIG.pagesBaseUrl}/`;
+
+  let installQr = '';
+  try {
+    installQr = renderQrSvg(appUrl, 200);
+  } catch {
+    installQr = '';
+  }
+
+  els.viewContent.innerHTML = `
+    <section class="settings-screen">
+      <div>
+        <h2 class="panel-title">📲 Installer l'application</h2>
+        <p class="panel-sub">Installez Babel Assets sur votre téléphone Android ou votre ordinateur Windows pour y accéder comme une application native.</p>
+      </div>
+
+      <div class="glass-card settings-subcard">
+        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+          ${installQr ? `<div class="qr-box">${installQr}</div>` : ''}
+          <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <strong style="font-size:14.5px;">Installer sur Android (code QR)</strong>
+              <p class="settings-desc" style="margin-top:4px;">
+                1. Ouvrez l'appareil photo ou Google Lens sur votre téléphone Android.<br>
+                2. Scannez ce code QR pour ouvrir Babel Assets dans Chrome.<br>
+                3. Appuyez sur le menu <strong>⋮ → Installer l'application</strong> (ou « Ajouter à l'écran d'accueil »).
+              </p>
+            </div>
+            <div class="mono" style="font-size:12px;color:var(--pill-active-text);word-break:break-all;">${escapeHtml(appUrl)}</div>
+            <div class="btn-row">
+              <button id="btn-copy-app-url" type="button" class="glass-btn">📋 Copier le lien</button>
+              ${
+                state.deferredInstallPrompt
+                  ? `<button id="btn-install-pwa" type="button" class="glass-btn glass-btn-primary">📲 Installer sur cet appareil</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card settings-subcard">
+        <strong style="font-size:13.5px;">Installation sur Windows 10 / 11 (Edge / Chrome)</strong>
+        <p class="settings-desc">
+          Cliquez sur l'icône d'installation dans la barre d'adresse (ou le bouton <em>Installer sur cet appareil</em> ci-dessus) pour ouvrir Babel Assets dans sa propre fenêtre.
+        </p>
+      </div>
+    </section>
+  `;
+
+  document.getElementById('btn-copy-app-url')?.addEventListener('click', () => {
+    copyText(appUrl, 'Lien de l\'application');
+  });
+
+  const btnInstall = document.getElementById('btn-install-pwa');
+  if (btnInstall && state.deferredInstallPrompt) {
+    btnInstall.addEventListener('click', async () => {
+      state.deferredInstallPrompt.prompt();
+      await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      renderInstallScreen();
+    });
+  }
+}
+
+function renderAboutScreen() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const platform = detectPlatform();
+  const cfg = getGitHubConfig();
+  const ghConnected = isGitHubConfigured();
+  const categories = state.categoriesDoc?.categories || [];
+  const totalItems = categories.reduce((sum, c) => sum + (c.itemCount || 0), 0);
+  const webpOk = supportsWebpEncoding();
+  const swOk = 'serviceWorker' in navigator;
+
+  els.viewContent.innerHTML = `
+    <section class="settings-screen">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <h2 class="panel-title">ℹ Version &amp; Appareil</h2>
+          <button id="btn-copy-diag" type="button" class="glass-btn">📋 Copier diagnostic</button>
+        </div>
+        <p class="panel-sub">Informations techniques sur l'application, votre appareil et la connexion au catalogue Babel Assets.</p>
+      </div>
+
+      <div class="glass-card settings-subcard" style="gap:0;">
+        <div class="info-row"><span class="info-key">Application</span><span class="info-val">${escapeHtml(DEFAULT_CONFIG.appName)} v${escapeHtml(DEFAULT_CONFIG.version)}</span></div>
+        <div class="info-row"><span class="info-key">Mode d'exécution</span><span class="info-val">${isStandalone ? 'Application installée' : 'Navigateur web'}</span></div>
+        <div class="info-row"><span class="info-key">Plateforme</span><span class="info-val">${escapeHtml(platform)}</span></div>
+        <div class="info-row"><span class="info-key">Dépôt GitHub</span><span class="info-val mono">${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)} (${escapeHtml(cfg.branch)})</span></div>
+        <div class="info-row"><span class="info-key">Accès écriture GitHub</span><span class="info-val">${ghConnected ? 'Connecté ✓' : 'Lecture seule'}</span></div>
+        <div class="info-row"><span class="info-key">Catalogue chargé</span><span class="info-val">${categories.length} catégorie(s) · ${totalItems} item(s)</span></div>
+        <div class="info-row"><span class="info-key">Encodage WebP navigateur</span><span class="info-val">${webpOk ? 'Pris en charge ✓' : 'Indisponible'}</span></div>
+        <div class="info-row"><span class="info-key">Mode hors-ligne</span><span class="info-val">${swOk ? 'Pris en charge ✓' : 'Non pris en charge'}</span></div>
+      </div>
+    </section>
+  `;
+
+  document.getElementById('btn-copy-diag')?.addEventListener('click', () => {
+    const diag = [
+      `${DEFAULT_CONFIG.appName} v${DEFAULT_CONFIG.version} (${DEFAULT_CONFIG.buildTag})`,
+      `Mode: ${isStandalone ? 'PWA Standalone' : 'Browser'}`,
+      `Platform: ${platform}`,
+      `Repo: ${cfg.owner}/${cfg.repo}@${cfg.branch} (${ghConnected ? 'write' : 'read-only'})`,
+      `Catalog: ${categories.length} categories, ${totalItems} items`,
+      `WebP encoding: ${webpOk ? 'yes' : 'no'} | ServiceWorker: ${swOk ? 'yes' : 'no'}`,
+      `Theme: ${state.appearance.theme} | Style: ${state.appearance.uiStyle} | Accent: ${state.appearance.accent} | Zoom: ${state.appearance.uiZoom}%`
+    ].join('\n');
+    copyText(diag, 'Diagnostic');
+  });
+}
+
+/* ---------- API Explorer ---------- */
 
 function renderApiExplorer() {
   const baseUrl = getPagesBaseUrl();
@@ -530,8 +1051,8 @@ function openLightboxModal(categoryId, item) {
       <img class="lightbox-img" src="${escapeHtml(fullhdUrl)}" alt="${escapeHtml(item.name)}" />
       <div class="dimension-list">${dimsHtml}</div>
       <div class="modal-footer">
-        <button id="btn-lb-backdrop" class="glass-btn" type="button">Preview as App Backdrop</button>
-        <button id="btn-lb-close" class="glass-btn glass-btn-primary" type="button">Done</button>
+        <button id="btn-lb-backdrop" class="glass-btn" type="button">Aperçu en fond d'écran</button>
+        <button id="btn-lb-close" class="glass-btn glass-btn-primary" type="button">Fermer</button>
       </div>
     `,
     { wide: true }
@@ -543,7 +1064,7 @@ function openLightboxModal(categoryId, item) {
 
   document.getElementById('btn-lb-backdrop')?.addEventListener('click', () => {
     setLiveBackdrop(fullhdUrl);
-    showToast(`Previewing "${item.name}" as backdrop`, 'success');
+    showToast(`Aperçu de "${item.name}" en fond d'écran`, 'success');
     closeModal();
   });
 
@@ -964,8 +1485,13 @@ function bindEvents() {
   });
 
   els.btnThemeToggle.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    applyTheme(next);
+    const resolved = resolveThemeSetting(state.appearance.theme);
+    state.appearance.theme = resolved === 'light' ? 'dark' : 'light';
+    saveAppearanceSettings();
+    applyThemeAndAppearance();
+    if (state.activeView === 'settings' && state.settingsTab === 'appearance') {
+      renderAppearanceScreen();
+    }
   });
 
   els.btnResetBackdrop.addEventListener('click', () => setLiveBackdrop(null));
@@ -973,7 +1499,7 @@ function bindEvents() {
   els.btnRefresh.addEventListener('click', () => {
     state.categoryCache.clear();
     loadCatalog({ preferLive: isGitHubConfigured() });
-    showToast('Catalog refreshed', 'info');
+    showToast('Catalogue actualisé', 'info');
   });
 
   els.btnGithubSettings.addEventListener('click', openGitHubSettingsModal);
@@ -987,6 +1513,42 @@ function bindEvents() {
     }
     renderSidebar();
     renderMainView();
+  });
+
+  els.navSettings?.querySelectorAll('[data-settings-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => selectSettingsTab(btn.dataset.settingsTab));
+  });
+
+  // Custom wallpaper picker
+  els.inputCustomWp?.addEventListener('change', () => {
+    const file = els.inputCustomWp.files?.[0];
+    els.inputCustomWp.value = '';
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.previewBackdropUrl = null;
+      state.appearance.customWallpaper = String(reader.result || '');
+      saveAppearanceSettings();
+      applyThemeAndAppearance();
+      if (state.activeView === 'settings' && state.settingsTab === 'appearance') {
+        renderAppearanceScreen();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // React to OS theme changes when theme is set to Auto
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    if (state.appearance.theme === 'auto') applyThemeAndAppearance();
+  });
+
+  // Capture PWA install prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+    if (state.activeView === 'settings' && state.settingsTab === 'install') {
+      renderInstallScreen();
+    }
   });
 
   els.btnModalClose.addEventListener('click', closeModal);
@@ -1008,7 +1570,7 @@ function registerServiceWorker() {
   }
 }
 
-initTheme();
+applyThemeAndAppearance();
 syncSidebar();
 syncGitHubStatus();
 bindEvents();

@@ -88,7 +88,7 @@
 
         <div class="nav-bottom">
           <div class="nav-section-header">
-            <span class="nav-section-title">Developer</span>
+            <span class="nav-section-title">Développeur</span>
           </div>
           <nav class="nav-items">
             <button id="nav-btn-api" class="nav-item" type="button">
@@ -99,6 +99,24 @@
                 </svg>
               </span>
               <span class="nav-label">API Endpoints</span>
+            </button>
+          </nav>
+
+          <div class="nav-section-header" style="margin-top:12px;">
+            <span class="nav-section-title">Paramètres</span>
+          </div>
+          <nav id="nav-settings" class="nav-items" aria-label="Paramètres">
+            <button class="nav-item" data-settings-tab="appearance" type="button">
+              <span class="nav-icon" aria-hidden="true">🎨</span>
+              <span class="nav-label">Apparence</span>
+            </button>
+            <button class="nav-item" data-settings-tab="install" type="button">
+              <span class="nav-icon" aria-hidden="true">📲</span>
+              <span class="nav-label">Installer l'application</span>
+            </button>
+            <button class="nav-item" data-settings-tab="about" type="button">
+              <span class="nav-icon" aria-hidden="true">ℹ</span>
+              <span class="nav-label">Version &amp; Appareil</span>
             </button>
           </nav>
         </div>
@@ -128,6 +146,9 @@
       <div id="modal-body" class="modal-body"></div>
     </div>
   </div>
+
+  <!-- Hidden file input for custom wallpaper -->
+  <input id="input-custom-wp" type="file" accept="image/*" class="hidden" />
 
   <!-- Toast Notifications -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
