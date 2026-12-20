@@ -5,7 +5,7 @@
     "name": "Wallpapers",
     "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho"
   },
-  "updatedAt": "2026-12-20T17:16:07.236Z",
+  "updatedAt": "2026-12-20T18:58:17.232Z",
   "items": [
     {
       "id": "spring",
@@ -144,6 +144,90 @@
           "format": "webp",
           "sizeBytes": 16478,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "desert",
+      "name": "Desert",
+      "createdAt": "2026-12-20T18:58:17.232Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 230976,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/desert/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 75540,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/desert/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 7648,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/desert/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "mountain",
+      "name": "Mountain",
+      "createdAt": "2026-12-20T18:58:17.232Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 728020,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mountain/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 306768,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mountain/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 27502,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mountain/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "volcano",
+      "name": "Volcano",
+      "createdAt": "2026-12-20T18:58:17.232Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 339492,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 126858,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 11974,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/thumbnail.webp"
         }
       }
     }
