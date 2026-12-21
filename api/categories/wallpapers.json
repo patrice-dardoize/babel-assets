@@ -18,7 +18,7 @@
       "fr": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
     }
   },
-  "updatedAt": "2026-12-21T13:31:40.783Z",
+  "updatedAt": "2026-12-21T14:34:08.716Z",
   "items": [
     {
       "id": "spring",
@@ -31,23 +31,23 @@
       "dimensions": {
         "4k": {
           "width": 3840,
-          "height": 2143,
+          "height": 2160,
           "format": "webp",
-          "sizeBytes": 455948,
+          "sizeBytes": 456084,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/spring/4k.webp"
         },
         "fullhd": {
           "width": 1920,
-          "height": 1072,
+          "height": 1080,
           "format": "webp",
-          "sizeBytes": 171950,
+          "sizeBytes": 172846,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/spring/fullhd.webp"
         },
         "thumbnail": {
           "width": 480,
-          "height": 268,
+          "height": 270,
           "format": "webp",
-          "sizeBytes": 25938,
+          "sizeBytes": 25852,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/spring/thumbnail.webp"
         }
       }
@@ -63,23 +63,23 @@
       "dimensions": {
         "4k": {
           "width": 3840,
-          "height": 2143,
+          "height": 2160,
           "format": "webp",
-          "sizeBytes": 942378,
+          "sizeBytes": 943272,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/summer/4k.webp"
         },
         "fullhd": {
           "width": 1920,
-          "height": 1072,
+          "height": 1080,
           "format": "webp",
-          "sizeBytes": 413544,
+          "sizeBytes": 416154,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/summer/fullhd.webp"
         },
         "thumbnail": {
           "width": 480,
-          "height": 268,
+          "height": 270,
           "format": "webp",
-          "sizeBytes": 40530,
+          "sizeBytes": 40894,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/summer/thumbnail.webp"
         }
       }
@@ -95,23 +95,23 @@
       "dimensions": {
         "4k": {
           "width": 3840,
-          "height": 2143,
+          "height": 2160,
           "format": "webp",
-          "sizeBytes": 894186,
+          "sizeBytes": 894094,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/autumn/4k.webp"
         },
         "fullhd": {
           "width": 1920,
-          "height": 1072,
+          "height": 1080,
           "format": "webp",
-          "sizeBytes": 385310,
+          "sizeBytes": 389866,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/autumn/fullhd.webp"
         },
         "thumbnail": {
           "width": 480,
-          "height": 268,
+          "height": 270,
           "format": "webp",
-          "sizeBytes": 36984,
+          "sizeBytes": 37262,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/autumn/thumbnail.webp"
         }
       }
@@ -127,23 +127,23 @@
       "dimensions": {
         "4k": {
           "width": 3840,
-          "height": 2143,
+          "height": 2160,
           "format": "webp",
-          "sizeBytes": 254228,
+          "sizeBytes": 255838,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/winter/4k.webp"
         },
         "fullhd": {
           "width": 1920,
-          "height": 1072,
+          "height": 1080,
           "format": "webp",
-          "sizeBytes": 82222,
+          "sizeBytes": 82832,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/winter/fullhd.webp"
         },
         "thumbnail": {
           "width": 480,
-          "height": 268,
+          "height": 270,
           "format": "webp",
-          "sizeBytes": 8978,
+          "sizeBytes": 8968,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/winter/thumbnail.webp"
         }
       }
@@ -159,23 +159,23 @@
       "dimensions": {
         "4k": {
           "width": 3840,
-          "height": 2143,
+          "height": 2160,
           "format": "webp",
-          "sizeBytes": 657954,
+          "sizeBytes": 640600,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/4k.webp"
         },
         "fullhd": {
           "width": 1920,
-          "height": 1072,
+          "height": 1080,
           "format": "webp",
-          "sizeBytes": 255066,
+          "sizeBytes": 264122,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/fullhd.webp"
         },
         "thumbnail": {
           "width": 480,
-          "height": 268,
+          "height": 270,
           "format": "webp",
-          "sizeBytes": 16478,
+          "sizeBytes": 16512,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/thumbnail.webp"
         }
       }

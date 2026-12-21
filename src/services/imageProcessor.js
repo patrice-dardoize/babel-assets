@@ -40,13 +40,15 @@ export function blobToBase64(blob) {
 }
 
 /**
- * Resize an ImageBitmap to target width while preserving aspect ratio and encode as WebP.
+ * Resize an ImageBitmap to exact targetWidth x targetHeight (center-cropped cover) and encode as WebP.
  */
-async function renderWebpVariant(bitmap, targetWidth, quality, allowUpscale = true) {
+async function renderWebpVariant(bitmap, targetWidth, targetHeight, quality, allowUpscale = true) {
   const srcW = bitmap.width;
   const srcH = bitmap.height;
   const width = allowUpscale ? targetWidth : Math.min(targetWidth, srcW);
-  const height = Math.max(1, Math.round((srcH / srcW) * width));
+  const height = targetHeight
+    ? Math.max(1, Math.round((targetHeight / targetWidth) * width))
+    : Math.max(1, Math.round((srcH / srcW) * width));
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -57,7 +59,22 @@ async function renderWebpVariant(bitmap, targetWidth, quality, allowUpscale = tr
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bitmap, 0, 0, width, height);
+
+  // Center-crop (cover) to preserve exact target aspect ratio (e.g. 16:9) without distortion
+  const srcAspect = srcW / srcH;
+  const dstAspect = width / height;
+  let sx = 0;
+  let sy = 0;
+  let sw = srcW;
+  let sh = srcH;
+  if (srcAspect > dstAspect) {
+    sw = srcH * dstAspect;
+    sx = (srcW - sw) / 2;
+  } else if (srcAspect < dstAspect) {
+    sh = srcW / dstAspect;
+    sy = (srcH - sh) / 2;
+  }
+  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, width, height);
 
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -99,6 +116,7 @@ export async function generateWebpVariants(file, { allowUpscale = true } = {}) {
       variants[dim.key] = await renderWebpVariant(
         bitmap,
         dim.width,
+        dim.height,
         dim.quality,
         allowUpscale
       );
