@@ -10,6 +10,14 @@ Liquid Glass PWA & static JSON API hosting shared wallpapers and media assets fo
 
 All endpoints are publicly readable with CORS enabled via GitHub Pages.
 
+### Supported Languages
+
+```
+GET https://patrice-dardoize.github.io/babel-assets/api/languages.json
+```
+
+Returns `defaultLanguage` (`"en"`) and the list of supported languages (`code`, `name`, `nativeName`, `default`, `categoriesEndpoint`) so API consumers can check whether their preferred language is available or fall back cleanly.
+
 ### Default Endpoints (all translations included in `names`)
 
 ```

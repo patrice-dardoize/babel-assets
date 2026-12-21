@@ -6,6 +6,7 @@
     "fr"
   ],
   "defaultLanguage": "en",
+  "languagesEndpoint": "https://patrice-dardoize.github.io/babel-assets/api/languages.json",
   "localizedEndpoints": {
     "en": "https://patrice-dardoize.github.io/babel-assets/api/en/categories.json",
     "fr": "https://patrice-dardoize.github.io/babel-assets/api/fr/categories.json"

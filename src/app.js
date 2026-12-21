@@ -1249,6 +1249,21 @@ function renderApiExplorer() {
 
   const categoriesEndpoint = `${baseUrl}/api/${langPrefix}categories.json`;
   const activeCatEndpoint = `${baseUrl}/api/${langPrefix}categories/${state.activeCategoryId}.json`;
+  const languagesEndpoint = `${baseUrl}/api/languages.json`;
+
+  const languagesPreview = {
+    version: '1.1',
+    baseUrl,
+    defaultLanguage: 'en',
+    updatedAt: state.categoriesDoc?.updatedAt || new Date().toISOString(),
+    languages: apiLangs.map((code) => ({
+      code,
+      name: code === 'fr' ? 'French' : code === 'en' ? 'English' : code.toUpperCase(),
+      nativeName: code === 'fr' ? 'Français' : code === 'en' ? 'English' : code.toUpperCase(),
+      default: code === 'en',
+      categoriesEndpoint: `${baseUrl}/api/${code}/categories.json`
+    }))
+  };
 
   const buildPreviewCats = () => {
     const doc = state.categoriesDoc;
@@ -1318,6 +1333,16 @@ function renderApiExplorer() {
 
     <div class="api-grid">
       <section class="glass-panel api-card">
+        <h3 style="margin:0;font-size:15px;">List Supported Languages</h3>
+        <div class="api-endpoint-bar">
+          <span class="http-method mono">GET</span>
+          <span class="api-url-text mono">${escapeHtml(languagesEndpoint)}</span>
+          <button id="btn-copy-langs-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+        </div>
+        <pre class="json-preview mono">${escapeHtml(JSON.stringify(languagesPreview, null, 2))}</pre>
+      </section>
+
+      <section class="glass-panel api-card">
         <h3 style="margin:0;font-size:15px;">${escapeHtml(t('apiListCategories'))}</h3>
         <div class="api-endpoint-bar">
           <span class="http-method mono">GET</span>
@@ -1346,6 +1371,9 @@ function renderApiExplorer() {
     });
   });
 
+  document.getElementById('btn-copy-langs-api')?.addEventListener('click', () => {
+    copyText(languagesEndpoint, 'Languages API URL');
+  });
   document.getElementById('btn-copy-root-api')?.addEventListener('click', () => {
     copyText(categoriesEndpoint, t('apiListCategories'));
   });

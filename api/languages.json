@@ -1,0 +1,22 @@
+{
+  "version": "1.1",
+  "baseUrl": "https://patrice-dardoize.github.io/babel-assets",
+  "defaultLanguage": "en",
+  "updatedAt": "2026-12-21T13:39:00.000Z",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English",
+      "default": true,
+      "categoriesEndpoint": "https://patrice-dardoize.github.io/babel-assets/api/en/categories.json"
+    },
+    {
+      "code": "fr",
+      "name": "French",
+      "nativeName": "Français",
+      "default": false,
+      "categoriesEndpoint": "https://patrice-dardoize.github.io/babel-assets/api/fr/categories.json"
+    }
+  ]
+}
