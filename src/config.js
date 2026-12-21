@@ -1,6 +1,6 @@
 export const DEFAULT_CONFIG = {
   appName: 'Babel Assets',
-  version: '1.3.5',
+  version: '1.3.6',
   buildTag: 'Liquid Glass',
   githubOwner: 'patrice-dardoize',
   githubRepo: 'babel-assets',

@@ -60,13 +60,11 @@ function buildLocalizedUpserts({ categoriesDoc, categoryDoc, baseUrl }) {
       const locCats = {
         version: '1.1',
         language: lang,
-        languages: langs,
         baseUrl,
         updatedAt: categoriesDoc.updatedAt,
         categories: categoriesDoc.categories.map((cat) => ({
           id: cat.id,
           name: getLocalizedName(cat, lang),
-          names: cat.names || { en: cat.name },
           description: getLocalizedDescription(cat, lang),
           itemCount: cat.itemCount,
           endpoint: `${baseUrl}/api/${lang}/categories/${cat.id}.json`
@@ -84,18 +82,15 @@ function buildLocalizedUpserts({ categoriesDoc, categoryDoc, baseUrl }) {
       const locCat = {
         version: '1.1',
         language: lang,
-        languages: langs,
         category: {
           id: catId,
           name: getLocalizedName(categoryDoc.category, lang),
-          names: categoryDoc.category.names || { en: categoryDoc.category.name },
           description: getLocalizedDescription(categoryDoc.category, lang)
         },
         updatedAt: categoryDoc.updatedAt,
         items: (categoryDoc.items || []).map((it) => ({
           id: it.id,
           name: getLocalizedName(it, lang),
-          names: it.names || { en: it.name },
           createdAt: it.createdAt,
           dimensions: it.dimensions
         }))

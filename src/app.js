@@ -1298,13 +1298,11 @@ function renderApiExplorer() {
     return {
       version: doc.version || '1.1',
       language: selLang,
-      languages: apiLangs,
       baseUrl: doc.baseUrl || baseUrl,
       updatedAt: doc.updatedAt,
       categories: (doc.categories || []).map((c) => ({
         id: c.id,
         name: getLocalizedName(c, selLang),
-        names: c.names,
         description: getLocalizedDescription(c, selLang),
         itemCount: c.itemCount,
         endpoint: `${baseUrl}/api/${selLang}/categories/${c.id}.json`
@@ -1318,18 +1316,15 @@ function renderApiExplorer() {
     return {
       version: doc.version || '1.1',
       language: selLang,
-      languages: apiLangs,
       category: {
         id: doc.category.id,
         name: getLocalizedName(doc.category, selLang),
-        names: doc.category.names,
         description: getLocalizedDescription(doc.category, selLang)
       },
       updatedAt: doc.updatedAt,
       items: (doc.items || []).map((it) => ({
         id: it.id,
         name: getLocalizedName(it, selLang),
-        names: it.names,
         createdAt: it.createdAt,
         dimensions: it.dimensions
       }))
