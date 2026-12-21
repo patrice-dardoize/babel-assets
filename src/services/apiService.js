@@ -8,22 +8,32 @@ import {
 } from './githubService.js';
 
 /**
- * Resolve the display name of a category or item in the requested language,
- * falling back to English ("en") and then the legacy `name` field.
+ * Resolve the display name of a category or item in the requested BCP-47 language
+ * (e.g. "fr-CA" -> "fr" -> "en" -> legacy `name`).
  */
 export function getLocalizedName(entry, lang = 'en') {
   if (!entry) return '';
-  const code = String(lang || 'en').toLowerCase().split('-')[0];
-  return entry.names?.[code] || entry.names?.en || entry.name || entry.id || '';
+  const raw = String(lang || 'en').trim();
+  const lower = raw.toLowerCase();
+  const base = lower.split('-')[0];
+  const names = entry.names || {};
+  const exactKey = Object.keys(names).find((k) => k.toLowerCase() === lower);
+  if (exactKey && names[exactKey]) return names[exactKey];
+  return names[base] || names.en || entry.name || entry.id || '';
 }
 
 /**
- * Resolve the description of a category in the requested language.
+ * Resolve the description of a category in the requested BCP-47 language.
  */
 export function getLocalizedDescription(entry, lang = 'en') {
   if (!entry) return '';
-  const code = String(lang || 'en').toLowerCase().split('-')[0];
-  return entry.descriptions?.[code] || entry.descriptions?.en || entry.description || '';
+  const raw = String(lang || 'en').trim();
+  const lower = raw.toLowerCase();
+  const base = lower.split('-')[0];
+  const descs = entry.descriptions || {};
+  const exactKey = Object.keys(descs).find((k) => k.toLowerCase() === lower);
+  if (exactKey && descs[exactKey]) return descs[exactKey];
+  return descs[base] || descs.en || entry.description || '';
 }
 
 /**
@@ -104,6 +114,23 @@ function buildLocalizedUpserts({ categoriesDoc, categoryDoc, baseUrl }) {
   }
 
   return upserts;
+}
+
+/**
+ * Fetch the list of supported API languages from /api/languages.json.
+ */
+export async function fetchLanguages({ preferLive = false } = {}) {
+  const path = 'api/languages.json';
+  if (preferLive && isGitHubConfigured()) {
+    try {
+      return await readRepoJson(path);
+    } catch {
+      // Fall back to static endpoint
+    }
+  }
+  const res = await fetch(`./${path}?t=${Date.now()}`, { cache: 'no-cache' });
+  if (!res.ok) return null;
+  return res.json();
 }
 
 /**

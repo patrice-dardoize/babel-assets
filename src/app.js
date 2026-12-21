@@ -13,6 +13,7 @@ import {
   deleteItemFromCategory,
   fetchCategories,
   fetchCategoryItems,
+  fetchLanguages,
   getLocalizedDescription,
   getLocalizedName,
   resolvePreviewUrl
@@ -51,6 +52,7 @@ const VIEWMODE_ICONS = {
 
 const state = {
   categoriesDoc: null,
+  languagesDoc: null,
   categoryCache: new Map(),
   immediatePreviews: new Map(),
   activeView: 'category', // 'category' | 'api' | 'settings'
@@ -437,8 +439,12 @@ async function loadCatalog({ preferLive = false } = {}) {
   state.loading = true;
   renderMainView();
   try {
-    const categoriesDoc = await fetchCategories({ preferLive });
+    const [categoriesDoc, languagesDoc] = await Promise.all([
+      fetchCategories({ preferLive }),
+      fetchLanguages({ preferLive }).catch(() => null)
+    ]);
     state.categoriesDoc = categoriesDoc;
+    if (languagesDoc) state.languagesDoc = languagesDoc;
 
     const categories = categoriesDoc.categories || [];
     if (categories.length > 0 && !categories.some((c) => c.id === state.activeCategoryId)) {
@@ -1266,11 +1272,88 @@ function renderAboutScreen() {
 
 /* ---------- API Explorer ---------- */
 
+function getAvailableApiLanguages() {
+  const baseUrl = getPagesBaseUrl();
+  if (state.languagesDoc?.languages?.length) {
+    return state.languagesDoc.languages;
+  }
+  const codes = state.categoriesDoc?.languages || DEFAULT_CONFIG.apiLanguages;
+  return codes.map((code) => ({
+    code,
+    baseLanguage: String(code).toLowerCase().split('-')[0],
+    name: code === 'fr' ? 'French' : code === 'en' ? 'English' : code.toUpperCase(),
+    nativeName: code === 'fr' ? 'Français' : code === 'en' ? 'English' : code.toUpperCase(),
+    default: code === 'en',
+    categoriesEndpoint: `${baseUrl}/api/${String(code).toLowerCase()}/categories.json`
+  }));
+}
+
+function openApiLanguageModal(languages) {
+  let searchQuery = '';
+
+  const renderGrid = () => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = languages.filter((l) =>
+      !q ||
+      String(l.code).toLowerCase().includes(q) ||
+      String(l.name || '').toLowerCase().includes(q) ||
+      String(l.nativeName || '').toLowerCase().includes(q) ||
+      String(l.region || '').toLowerCase().includes(q)
+    );
+    const gridEl = document.getElementById('api-lang-modal-grid');
+    if (!gridEl) return;
+
+    gridEl.innerHTML = filtered
+      .map((l) => {
+        const isAct = state.apiLangPreview === l.code;
+        return `
+          <button type="button" class="lang-modal-item ${isAct ? 'active' : ''}" data-pick-api-lang="${escapeHtml(l.code)}">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <span class="api-lang-code mono">${escapeHtml(l.code)}</span>${escapeHtml(l.nativeName || l.name || l.code)}
+            </span>
+            ${isAct ? '<span>✓</span>' : ''}
+          </button>
+        `;
+      })
+      .join('');
+
+    gridEl.querySelectorAll('[data-pick-api-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.apiLangPreview = btn.dataset.pickApiLang;
+        closeModal();
+        renderApiExplorer();
+      });
+    });
+  };
+
+  openModal(
+    t('apiChooseLangTitle'),
+    `
+      <div class="form-field">
+        <input id="input-api-lang-search" class="glass-input" type="search" placeholder="${escapeHtml(t('apiSearchLangPh'))}" />
+      </div>
+      <div id="api-lang-modal-grid" class="lang-modal-grid"></div>
+    `
+  );
+
+  renderGrid();
+  const input = document.getElementById('input-api-lang-search');
+  input?.focus();
+  input?.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderGrid();
+  });
+}
+
 function renderApiExplorer() {
   const baseUrl = getPagesBaseUrl();
-  const apiLangs = state.categoriesDoc?.languages || DEFAULT_CONFIG.apiLanguages;
+  const availableLangs = getAvailableApiLanguages();
+  const apiLangCodes = availableLangs.map((l) => l.code);
   const selLang = state.apiLangPreview || 'default';
-  const langPrefix = selLang === 'default' ? '' : `${selLang}/`;
+  const isDefault = selLang === 'default';
+  const langPrefix = isDefault ? '' : `${selLang.toLowerCase()}/`;
+  const activeLangObj = availableLangs.find((l) => l.code === selLang);
+  const useModalPicker = availableLangs.length > 6;
 
   const categoriesEndpoint = `${baseUrl}/api/${langPrefix}categories.json`;
   const activeCatEndpoint = `${baseUrl}/api/${langPrefix}categories/${state.activeCategoryId}.json`;
@@ -1278,23 +1361,17 @@ function renderApiExplorer() {
   const openApiEndpoint = `${baseUrl}/api/openapi.json`;
   const llmsTxtEndpoint = `${baseUrl}/llms.txt`;
 
-  const languagesPreview = {
+  const languagesPreview = state.languagesDoc || {
     version: '1.1',
     baseUrl,
     defaultLanguage: 'en',
     updatedAt: state.categoriesDoc?.updatedAt || new Date().toISOString(),
-    languages: apiLangs.map((code) => ({
-      code,
-      name: code === 'fr' ? 'French' : code === 'en' ? 'English' : code.toUpperCase(),
-      nativeName: code === 'fr' ? 'Français' : code === 'en' ? 'English' : code.toUpperCase(),
-      default: code === 'en',
-      categoriesEndpoint: `${baseUrl}/api/${code}/categories.json`
-    }))
+    languages: availableLangs
   };
 
   const buildPreviewCats = () => {
     const doc = state.categoriesDoc;
-    if (!doc || selLang === 'default') return doc || {};
+    if (!doc || isDefault) return doc || {};
     return {
       version: doc.version || '1.1',
       language: selLang,
@@ -1305,14 +1382,14 @@ function renderApiExplorer() {
         name: getLocalizedName(c, selLang),
         description: getLocalizedDescription(c, selLang),
         itemCount: c.itemCount,
-        endpoint: `${baseUrl}/api/${selLang}/categories/${c.id}.json`
+        endpoint: `${baseUrl}/api/${selLang.toLowerCase()}/categories/${c.id}.json`
       }))
     };
   };
 
   const buildPreviewCat = () => {
     const doc = state.categoryCache.get(state.activeCategoryId);
-    if (!doc || selLang === 'default') return doc || {};
+    if (!doc || isDefault) return doc || {};
     return {
       version: doc.version || '1.1',
       language: selLang,
@@ -1331,26 +1408,49 @@ function renderApiExplorer() {
     };
   };
 
-  const langTabs = ['default', ...apiLangs]
-    .map((code) => {
-      const label = code === 'default' ? 'Default (all)' : code.toUpperCase();
-      const active = selLang === code ? 'glass-btn-primary' : '';
-      return `<button type="button" class="glass-btn ${active}" data-api-lang="${escapeHtml(code)}">${escapeHtml(label)}</button>`;
-    })
-    .join('');
+  const pickerBtnLabel = isDefault
+    ? `${t('apiPickLang')} ▾`
+    : `${t('apiPickLang')} : ${selLang.toUpperCase()}${activeLangObj?.nativeName ? ` (${activeLangObj.nativeName})` : ''} ▾`;
 
   els.viewContent.innerHTML = `
-    <section class="glass-panel view-header">
+    <section class="glass-panel view-header" style="position:relative;z-index:${state.openDropdown === 'apiLang' ? 40 : 5};">
       <div class="view-header-info">
         <div class="view-title-row">
           <h1 class="view-title">${escapeHtml(t('apiTitle'))}</h1>
           <span class="view-badge">CORS</span>
           <span class="view-badge">WebP</span>
-          <span class="view-badge">i18n (${escapeHtml(apiLangs.join(', ').toUpperCase())})</span>
+          <span class="view-badge">i18n (${escapeHtml(apiLangCodes.join(', ').toUpperCase())})</span>
         </div>
         <p class="view-description">${escapeHtml(t('apiSub'))}</p>
       </div>
-      <div class="view-header-actions">${langTabs}</div>
+      <div class="view-header-actions">
+        <button id="btn-api-lang-default" type="button" class="glass-btn ${isDefault ? 'glass-btn-primary' : ''}">
+          ${escapeHtml(t('apiDefaultAll'))}
+        </button>
+
+        <div class="api-lang-picker">
+          <button id="btn-api-lang-picker" type="button" class="glass-btn ${!isDefault ? 'glass-btn-primary' : ''}">
+            ${escapeHtml(pickerBtnLabel)}
+          </button>
+          ${
+            !useModalPicker && state.openDropdown === 'apiLang'
+              ? `<div class="glass-dd-menu">
+                  ${availableLangs
+                    .map((l) => {
+                      const isAct = selLang === l.code;
+                      return `
+                        <button type="button" class="glass-dd-item ${isAct ? 'active' : ''}" data-api-lang="${escapeHtml(l.code)}">
+                          <span><span class="api-lang-code mono">${escapeHtml(l.code)}</span>${escapeHtml(l.nativeName || l.name || l.code)}</span>
+                          ${isAct ? '<span>✓</span>' : ''}
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : ''
+          }
+        </div>
+      </div>
     </section>
 
     <div class="api-grid">
@@ -1358,7 +1458,7 @@ function renderApiExplorer() {
         <summary class="api-card-summary">
           <div class="api-summary-left">
             <span class="api-summary-chevron" aria-hidden="true">▸</span>
-            <h3 class="api-summary-title">AI &amp; Machine-Readable Documentation</h3>
+            <h3 class="api-summary-title">${escapeHtml(t('apiListDocs'))}</h3>
           </div>
           <span class="api-summary-path mono hide-mobile">/api/openapi.json · /llms.txt</span>
         </summary>
@@ -1380,7 +1480,7 @@ function renderApiExplorer() {
         <summary class="api-card-summary">
           <div class="api-summary-left">
             <span class="api-summary-chevron" aria-hidden="true">▸</span>
-            <h3 class="api-summary-title">List Supported Languages</h3>
+            <h3 class="api-summary-title">${escapeHtml(t('apiListLangs'))}</h3>
           </div>
           <span class="api-summary-path mono hide-mobile">/api/languages.json</span>
         </summary>
@@ -1432,9 +1532,28 @@ function renderApiExplorer() {
     </div>
   `;
 
+  document.getElementById('btn-api-lang-default')?.addEventListener('click', () => {
+    state.apiLangPreview = 'default';
+    state.openDropdown = null;
+    renderApiExplorer();
+  });
+
+  document.getElementById('btn-api-lang-picker')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (useModalPicker) {
+      state.openDropdown = null;
+      openApiLanguageModal(availableLangs);
+    } else {
+      state.openDropdown = state.openDropdown === 'apiLang' ? null : 'apiLang';
+      renderApiExplorer();
+    }
+  });
+
   els.viewContent.querySelectorAll('[data-api-lang]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       state.apiLangPreview = btn.dataset.apiLang;
+      state.openDropdown = null;
       renderApiExplorer();
     });
   });
@@ -1920,9 +2039,12 @@ function bindEvents() {
   // Close open dropdowns when clicking outside
   document.addEventListener('click', () => {
     if (state.openDropdown) {
+      const prev = state.openDropdown;
       state.openDropdown = null;
-      if (state.activeView === 'settings' && state.settingsTab === 'appearance') {
+      if (prev === 'lang' && state.activeView === 'settings' && state.settingsTab === 'appearance') {
         renderAppearanceScreen();
+      } else if (prev === 'apiLang' && state.activeView === 'api') {
+        renderApiExplorer();
       }
     }
   });

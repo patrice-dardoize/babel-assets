@@ -10,6 +10,7 @@
   "languages": [
     {
       "code": "en",
+      "baseLanguage": "en",
       "name": "English",
       "nativeName": "English",
       "default": true,
@@ -17,6 +18,7 @@
     },
     {
       "code": "fr",
+      "baseLanguage": "fr",
       "name": "French",
       "nativeName": "Français",
       "default": false,
