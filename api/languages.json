@@ -2,6 +2,10 @@
   "version": "1.1",
   "baseUrl": "https://patrice-dardoize.github.io/babel-assets",
   "defaultLanguage": "en",
+  "docs": {
+    "openapi": "https://patrice-dardoize.github.io/babel-assets/api/openapi.json",
+    "llmsTxt": "https://patrice-dardoize.github.io/babel-assets/llms.txt"
+  },
   "updatedAt": "2026-12-21T13:39:00.000Z",
   "languages": [
     {

@@ -1,0 +1,51 @@
+# Babel Assets API
+
+> Public, read-only, CORS-enabled static JSON API hosted on GitHub Pages for BabelHub, BabelFlickr, and BabelEcho. Serves categorized WebP media assets (starting with `wallpapers`) in `4k`, `fullhd`, and `thumbnail` dimensions with multilingual names.
+
+- Base URL: `https://patrice-dardoize.github.io/babel-assets`
+- Machine-readable OpenAPI 3.1 spec: `https://patrice-dardoize.github.io/babel-assets/api/openapi.json`
+- Auth: None required for read operations.
+- Important: Because this API is statically hosted on GitHub Pages, language selection is done via **URL path** (`/api/{lang}/...`), NOT query parameters.
+
+## Endpoints
+
+1. **Supported languages**
+   - `GET /api/languages.json`
+   - Returns `defaultLanguage` (`"en"`) and `languages[]` (`code`, `name`, `nativeName`, `default`, `categoriesEndpoint`).
+2. **Categories (default / multilingual)**
+   - `GET /api/categories.json`
+   - Returns all categories with `id`, `name` (English), `names` (all translations), `itemCount`, `endpoint`, and `localizedEndpoints`.
+3. **Categories (localized)**
+   - `GET /api/{lang}/categories.json` (e.g. `/api/fr/categories.json`, `/api/en/categories.json`)
+   - Returns all categories with `name` and `description` resolved in `{lang}`.
+4. **Items in a category (default / multilingual)**
+   - `GET /api/categories/{categoryId}.json` (e.g. `/api/categories/wallpapers.json`)
+   - Returns `items[]`, each with `id`, `name`, `names`, `createdAt`, and `dimensions` (`4k`, `fullhd`, `thumbnail` -> `{ width, height, format: "webp", sizeBytes, url }`).
+5. **Items in a category (localized)**
+   - `GET /api/{lang}/categories/{categoryId}.json` (e.g. `/api/fr/categories/wallpapers.json`)
+   - Same structure as above, with `name` resolved in `{lang}`.
+
+## Recommended Client Usage (JavaScript)
+
+```js
+const BASE = 'https://patrice-dardoize.github.io/babel-assets';
+
+async function loadWallpapers(preferredLang = 'fr') {
+  // 1. Discover supported languages and pick best match
+  const langDoc = await fetch(`${BASE}/api/languages.json`).then((r) => r.json());
+  const supported = langDoc.languages.map((l) => l.code);
+  const lang = supported.includes(preferredLang) ? preferredLang : langDoc.defaultLanguage;
+
+  // 2. Fetch localized wallpapers
+  const wpDoc = await fetch(`${BASE}/api/${lang}/categories/wallpapers.json`).then((r) => r.json());
+
+  // 3. Use thumbnail for pickers/grids and fullhd or 4k for backgrounds
+  return wpDoc.items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    thumbUrl: item.dimensions.thumbnail.url,
+    fullhdUrl: item.dimensions.fullhd.url,
+    uhd4kUrl: item.dimensions['4k'].url
+  }));
+}
+```

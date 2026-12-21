@@ -1250,6 +1250,8 @@ function renderApiExplorer() {
   const categoriesEndpoint = `${baseUrl}/api/${langPrefix}categories.json`;
   const activeCatEndpoint = `${baseUrl}/api/${langPrefix}categories/${state.activeCategoryId}.json`;
   const languagesEndpoint = `${baseUrl}/api/languages.json`;
+  const openApiEndpoint = `${baseUrl}/api/openapi.json`;
+  const llmsTxtEndpoint = `${baseUrl}/llms.txt`;
 
   const languagesPreview = {
     version: '1.1',
@@ -1333,6 +1335,20 @@ function renderApiExplorer() {
 
     <div class="api-grid">
       <section class="glass-panel api-card">
+        <h3 style="margin:0;font-size:15px;">AI &amp; Machine-Readable Documentation</h3>
+        <div class="api-endpoint-bar">
+          <span class="http-method mono">GET</span>
+          <span class="api-url-text mono">${escapeHtml(openApiEndpoint)}</span>
+          <button id="btn-copy-openapi" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+        </div>
+        <div class="api-endpoint-bar">
+          <span class="http-method mono">GET</span>
+          <span class="api-url-text mono">${escapeHtml(llmsTxtEndpoint)}</span>
+          <button id="btn-copy-llms" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+        </div>
+      </section>
+
+      <section class="glass-panel api-card">
         <h3 style="margin:0;font-size:15px;">List Supported Languages</h3>
         <div class="api-endpoint-bar">
           <span class="http-method mono">GET</span>
@@ -1371,6 +1387,12 @@ function renderApiExplorer() {
     });
   });
 
+  document.getElementById('btn-copy-openapi')?.addEventListener('click', () => {
+    copyText(openApiEndpoint, 'OpenAPI URL');
+  });
+  document.getElementById('btn-copy-llms')?.addEventListener('click', () => {
+    copyText(llmsTxtEndpoint, 'llms.txt URL');
+  });
   document.getElementById('btn-copy-langs-api')?.addEventListener('click', () => {
     copyText(languagesEndpoint, 'Languages API URL');
   });

@@ -10,6 +10,11 @@ Liquid Glass PWA & static JSON API hosting shared wallpapers and media assets fo
 
 All endpoints are publicly readable with CORS enabled via GitHub Pages.
 
+### AI & Machine-Readable Documentation
+
+- **OpenAPI 3.1 spec**: `GET https://patrice-dardoize.github.io/babel-assets/api/openapi.json`
+- **LLM Markdown guide**: `GET https://patrice-dardoize.github.io/babel-assets/llms.txt`
+
 ### Supported Languages
 
 ```

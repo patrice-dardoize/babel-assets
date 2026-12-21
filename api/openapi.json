@@ -1,0 +1,314 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Babel Assets API",
+    "version": "1.1.0",
+    "summary": "Public read-only static JSON API hosting WebP wallpapers and shared media assets for BabelHub, BabelFlickr and BabelEcho.",
+    "description": "Static, CORS-enabled JSON API deployed on GitHub Pages. No authentication is required for read operations. Because the API is statically hosted, language selection uses path segments (/api/{lang}/...) rather than query parameters. Recommended AI/client flow: 1) GET /api/languages.json to discover supported languages and defaultLanguage; 2) GET /api/{lang}/categories.json to list categories; 3) GET /api/{lang}/categories/{categoryId}.json to list items with 4k, fullhd and thumbnail WebP URLs."
+  },
+  "servers": [
+    {
+      "url": "https://patrice-dardoize.github.io/babel-assets",
+      "description": "GitHub Pages production CDN (HTTPS, CORS enabled)"
+    }
+  ],
+  "paths": {
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSpec",
+        "summary": "Get OpenAPI 3.1 machine-readable API documentation",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 specification document",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "operationId": "getLlmsTxt",
+        "summary": "Get LLM-friendly Markdown documentation and usage examples",
+        "responses": {
+          "200": {
+            "description": "Plain-text Markdown guide for AI assistants and developers",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/languages.json": {
+      "get": {
+        "operationId": "listLanguages",
+        "summary": "List supported API languages",
+        "description": "Use this endpoint first to check whether a desired ISO-639-1 language code (e.g. 'fr', 'en') is available, or fall back to defaultLanguage ('en').",
+        "responses": {
+          "200": {
+            "description": "Supported languages manifest",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LanguagesResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories.json": {
+      "get": {
+        "operationId": "listCategoriesDefault",
+        "summary": "List all asset categories (default English with all translations in `names`)",
+        "responses": {
+          "200": {
+            "description": "Categories manifest with multilingual `names` and `localizedEndpoints`",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoriesResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{lang}/categories.json": {
+      "get": {
+        "operationId": "listCategoriesLocalized",
+        "summary": "List all asset categories with `name` and `description` resolved in `{lang}`",
+        "parameters": [
+          { "$ref": "#/components/parameters/LangParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Localized categories manifest",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoriesResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{categoryId}.json": {
+      "get": {
+        "operationId": "listCategoryItemsDefault",
+        "summary": "List all items in a category (default English with all translations in `names`)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CategoryIdParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category items manifest with WebP URLs for 4k, fullhd and thumbnail dimensions",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryItemsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/{lang}/categories/{categoryId}.json": {
+      "get": {
+        "operationId": "listCategoryItemsLocalized",
+        "summary": "List all items in a category with `name` resolved in `{lang}`",
+        "parameters": [
+          { "$ref": "#/components/parameters/LangParam" },
+          { "$ref": "#/components/parameters/CategoryIdParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Localized category items manifest",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryItemsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assets/{categoryId}/{itemId}/{dimension}.webp": {
+      "get": {
+        "operationId": "getAssetImage",
+        "summary": "Fetch a WebP image asset for a given item and dimension",
+        "parameters": [
+          { "$ref": "#/components/parameters/CategoryIdParam" },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "description": "URL-safe item slug returned by listCategoryItems (e.g. 'seaside', 'aurora', 'spring').",
+            "schema": { "type": "string", "example": "seaside" }
+          },
+          {
+            "name": "dimension",
+            "in": "path",
+            "required": true,
+            "description": "Image resolution variant.",
+            "schema": {
+              "type": "string",
+              "enum": ["4k", "fullhd", "thumbnail"],
+              "example": "fullhd"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image binary",
+            "content": {
+              "image/webp": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "LangParam": {
+        "name": "lang",
+        "in": "path",
+        "required": true,
+        "description": "ISO-639-1 language code supported by /api/languages.json (currently 'en' or 'fr', extensible).",
+        "schema": { "type": "string", "example": "fr" }
+      },
+      "CategoryIdParam": {
+        "name": "categoryId",
+        "in": "path",
+        "required": true,
+        "description": "Category slug returned by /api/categories.json (currently 'wallpapers', extensible).",
+        "schema": { "type": "string", "example": "wallpapers" }
+      }
+    },
+    "schemas": {
+      "LanguageEntry": {
+        "type": "object",
+        "required": ["code", "name", "nativeName", "default", "categoriesEndpoint"],
+        "properties": {
+          "code": { "type": "string", "example": "fr" },
+          "name": { "type": "string", "example": "French" },
+          "nativeName": { "type": "string", "example": "Français" },
+          "default": { "type": "boolean", "example": false },
+          "categoriesEndpoint": { "type": "string", "format": "uri" }
+        }
+      },
+      "LanguagesResponse": {
+        "type": "object",
+        "required": ["version", "baseUrl", "defaultLanguage", "updatedAt", "languages"],
+        "properties": {
+          "version": { "type": "string", "example": "1.1" },
+          "baseUrl": { "type": "string", "format": "uri" },
+          "defaultLanguage": { "type": "string", "example": "en" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "languages": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LanguageEntry" }
+          }
+        }
+      },
+      "CategorySummary": {
+        "type": "object",
+        "required": ["id", "name", "itemCount", "endpoint"],
+        "properties": {
+          "id": { "type": "string", "example": "wallpapers" },
+          "name": { "type": "string", "example": "Fonds d'écran" },
+          "names": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "example": { "en": "Wallpapers", "fr": "Fonds d'écran" }
+          },
+          "description": { "type": "string" },
+          "itemCount": { "type": "integer", "example": 10 },
+          "endpoint": { "type": "string", "format": "uri" },
+          "localizedEndpoints": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "format": "uri" }
+          }
+        }
+      },
+      "CategoriesResponse": {
+        "type": "object",
+        "required": ["version", "baseUrl", "updatedAt", "categories"],
+        "properties": {
+          "version": { "type": "string" },
+          "language": { "type": "string", "description": "Present on /api/{lang}/categories.json" },
+          "languages": { "type": "array", "items": { "type": "string" } },
+          "defaultLanguage": { "type": "string", "example": "en" },
+          "baseUrl": { "type": "string", "format": "uri" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "categories": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategorySummary" }
+          }
+        }
+      },
+      "DimensionVariant": {
+        "type": "object",
+        "required": ["width", "height", "format", "url"],
+        "properties": {
+          "width": { "type": "integer", "example": 1920 },
+          "height": { "type": "integer", "example": 1080 },
+          "format": { "type": "string", "enum": ["webp"] },
+          "sizeBytes": { "type": "integer", "example": 163412 },
+          "url": { "type": "string", "format": "uri" }
+        }
+      },
+      "AssetItem": {
+        "type": "object",
+        "required": ["id", "name", "createdAt", "dimensions"],
+        "properties": {
+          "id": { "type": "string", "example": "seaside" },
+          "name": { "type": "string", "example": "Bord de mer" },
+          "names": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "example": { "en": "Seaside", "fr": "Bord de mer" }
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "dimensions": {
+            "type": "object",
+            "properties": {
+              "4k": { "$ref": "#/components/schemas/DimensionVariant" },
+              "fullhd": { "$ref": "#/components/schemas/DimensionVariant" },
+              "thumbnail": { "$ref": "#/components/schemas/DimensionVariant" }
+            }
+          }
+        }
+      },
+      "CategoryItemsResponse": {
+        "type": "object",
+        "required": ["version", "category", "updatedAt", "items"],
+        "properties": {
+          "version": { "type": "string" },
+          "language": { "type": "string", "description": "Present on /api/{lang}/categories/{categoryId}.json" },
+          "languages": { "type": "array", "items": { "type": "string" } },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "names": { "type": "object", "additionalProperties": { "type": "string" } },
+              "description": { "type": "string" }
+            }
+          },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssetItem" }
+          }
+        }
+      }
+    }
+  }
+}
