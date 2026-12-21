@@ -4,7 +4,7 @@
     "title": "Babel Assets API",
     "version": "1.1.0",
     "summary": "Public read-only static JSON API hosting WebP wallpapers and shared media assets for BabelHub, BabelFlickr and BabelEcho.",
-    "description": "Static, CORS-enabled JSON API deployed on GitHub Pages. No authentication is required for read operations. Because the API is statically hosted, language selection uses path segments (/api/{lang}/...) rather than query parameters. Recommended AI/client flow: 1) GET /api/languages.json to discover supported languages and defaultLanguage; 2) GET /api/{lang}/categories.json to list categories; 3) GET /api/{lang}/categories/{categoryId}.json to list items with 4k, fullhd and thumbnail WebP URLs."
+    "description": "Static, CORS-enabled JSON API deployed on GitHub Pages. No authentication is required for read operations. Because the API is statically hosted, language selection uses lowercased BCP-47 path segments (/api/{lang}/...) rather than query parameters. Localized endpoints (/api/{lang}/...) return lean single-language payloads (omitting the `names` map and `languages` list), while default endpoints (/api/categories.json, /api/categories/{categoryId}.json) include all translations in `names`. Recommended AI/client flow: 1) GET /api/languages.json to discover supported BCP-47 codes and defaultLanguage (fall back from regional code e.g. fr-CA to baseLanguage fr, then defaultLanguage en); 2) GET /api/{lang}/categories.json; 3) GET /api/{lang}/categories/{categoryId}.json."
   },
   "servers": [
     {
@@ -81,13 +81,13 @@
     "/api/{lang}/categories.json": {
       "get": {
         "operationId": "listCategoriesLocalized",
-        "summary": "List all asset categories with `name` and `description` resolved in `{lang}`",
+        "summary": "List all asset categories in a single language `{lang}` (lean payload without `names` or `languages`)",
         "parameters": [
           { "$ref": "#/components/parameters/LangParam" }
         ],
         "responses": {
           "200": {
-            "description": "Localized categories manifest",
+            "description": "Lean localized categories manifest",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CategoriesResponse" }
@@ -119,14 +119,14 @@
     "/api/{lang}/categories/{categoryId}.json": {
       "get": {
         "operationId": "listCategoryItemsLocalized",
-        "summary": "List all items in a category with `name` resolved in `{lang}`",
+        "summary": "List all items in a category in a single language `{lang}` (lean payload without `names` or `languages`)",
         "parameters": [
           { "$ref": "#/components/parameters/LangParam" },
           { "$ref": "#/components/parameters/CategoryIdParam" }
         ],
         "responses": {
           "200": {
-            "description": "Localized category items manifest",
+            "description": "Lean localized category items manifest",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CategoryItemsResponse" }
@@ -180,7 +180,7 @@
         "name": "lang",
         "in": "path",
         "required": true,
-        "description": "ISO-639-1 language code supported by /api/languages.json (currently 'en' or 'fr', extensible).",
+        "description": "Lowercased BCP-47 language code supported by /api/languages.json (currently 'en' or 'fr', extensible to regional variants like 'fr-ca').",
         "schema": { "type": "string", "example": "fr" }
       },
       "CategoryIdParam": {
@@ -194,9 +194,11 @@
     "schemas": {
       "LanguageEntry": {
         "type": "object",
-        "required": ["code", "name", "nativeName", "default", "categoriesEndpoint"],
+        "required": ["code", "baseLanguage", "name", "nativeName", "default", "categoriesEndpoint"],
         "properties": {
-          "code": { "type": "string", "example": "fr" },
+          "code": { "type": "string", "description": "BCP-47 language tag", "example": "fr" },
+          "baseLanguage": { "type": "string", "description": "Base ISO-639-1 language code used for regional fallback", "example": "fr" },
+          "region": { "type": "string", "description": "Optional ISO-3166-1 region code for regional variants (e.g. 'CA', 'FR')", "example": "CA" },
           "name": { "type": "string", "example": "French" },
           "nativeName": { "type": "string", "example": "Français" },
           "default": { "type": "boolean", "example": false },
