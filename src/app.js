@@ -13,6 +13,8 @@ import {
   deleteItemFromCategory,
   fetchCategories,
   fetchCategoryItems,
+  getLocalizedDescription,
+  getLocalizedName,
   resolvePreviewUrl
 } from './services/apiService.js';
 import {
@@ -53,7 +55,8 @@ const state = {
   immediatePreviews: new Map(),
   activeView: 'category', // 'category' | 'api' | 'settings'
   activeCategoryId: 'wallpapers',
-  settingsTab: 'appearance', // 'appearance' | 'install' | 'about'
+  settingsTab: 'appearance', // 'github' | 'appearance' | 'install' | 'about'
+  apiLangPreview: 'default', // 'default' | 'en' | 'fr'
   openDropdown: null, // 'lang' | null
   searchQuery: '',
   mobileMenuOpen: false,
@@ -403,7 +406,7 @@ function renderMobileScreenHeader() {
     }
   } else {
     const cat = state.categoriesDoc?.categories?.find((c) => c.id === state.activeCategoryId);
-    title = cat ? cat.name : t('navCategories');
+    title = cat ? getLocalizedName(cat, getLang()) : t('navCategories');
     iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
   }
 
@@ -523,10 +526,12 @@ function renderSidebar() {
     empty.textContent = t('noCategoriesYet');
     els.navCategories.appendChild(empty);
   } else {
+    const lang = getLang();
     for (const cat of categories) {
+      const catLabel = getLocalizedName(cat, lang);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.title = `${cat.name} (${cat.itemCount ?? 0})`;
+      btn.title = `${catLabel} (${cat.itemCount ?? 0})`;
       btn.className = `nav-item${state.activeView === 'category' && state.activeCategoryId === cat.id ? ' active' : ''}`;
       btn.innerHTML = `
         <span class="nav-icon" aria-hidden="true">
@@ -536,7 +541,7 @@ function renderSidebar() {
             <polyline points="21 15 16 10 5 21"/>
           </svg>
         </span>
-        <span class="nav-label">${escapeHtml(cat.name)}</span>
+        <span class="nav-label">${escapeHtml(catLabel)}</span>
         <span class="nav-count">${cat.itemCount ?? 0}</span>
       `;
       btn.addEventListener('click', () => selectCategory(cat.id));
@@ -591,11 +596,16 @@ function renderMainView() {
     return;
   }
 
+  const lang = getLang();
+  const catLabel = getLocalizedName(catSummary, lang);
+  const catDesc = getLocalizedDescription(catSummary, lang) || t('defaultCategoryDesc');
   const allItems = catDoc.items || [];
   const q = state.searchQuery.trim().toLowerCase();
-  const filteredItems = q
-    ? allItems.filter((it) => it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q))
-    : allItems;
+  const matchesQuery = (it) =>
+    it.id.toLowerCase().includes(q) ||
+    it.name.toLowerCase().includes(q) ||
+    Object.values(it.names || {}).some((n) => String(n).toLowerCase().includes(q));
+  const filteredItems = q ? allItems.filter(matchesQuery) : allItems;
 
   const itemCountLabel = `${allItems.length} ${allItems.length === 1 ? t('itemSingular') : t('itemPlural')}`;
 
@@ -603,11 +613,11 @@ function renderMainView() {
     <section class="glass-panel view-header">
       <div class="view-header-info">
         <div class="view-title-row">
-          <h1 class="view-title">${escapeHtml(catSummary.name)}</h1>
+          <h1 class="view-title">${escapeHtml(catLabel)}</h1>
           <span class="view-badge">${escapeHtml(itemCountLabel)}</span>
           <span class="view-badge mono">${escapeHtml(catSummary.id)}</span>
         </div>
-        <p class="view-description">${escapeHtml(catSummary.description || t('defaultCategoryDesc'))}</p>
+        <p class="view-description">${escapeHtml(catDesc)}</p>
       </div>
 
       <div class="view-header-actions">
@@ -647,7 +657,11 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
   const allItems = catDoc.items || [];
   const q = state.searchQuery.trim().toLowerCase();
   const items = preFiltered ?? (q
-    ? allItems.filter((it) => it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q))
+    ? allItems.filter((it) =>
+        it.id.toLowerCase().includes(q) ||
+        it.name.toLowerCase().includes(q) ||
+        Object.values(it.names || {}).some((n) => String(n).toLowerCase().includes(q))
+      )
     : allItems);
 
   if (items.length === 0) {
@@ -666,7 +680,9 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
   const grid = document.createElement('div');
   grid.className = `assets-grid${viewMode === 'list' ? ' view-list' : viewMode === 'compact' ? ' view-compact' : ''}`;
 
+  const lang = getLang();
   for (const item of items) {
+    const itemLabel = getLocalizedName(item, lang);
     const thumbSrc = getDisplayImageUrl(categoryId, item, 'thumbnail') || getDisplayImageUrl(categoryId, item, 'fullhd');
     const card = document.createElement('article');
     card.className = 'glass-card asset-card';
@@ -683,7 +699,7 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
               ${info.sizeBytes ? `<span class="dim-size">${formatBytes(info.sizeBytes)}</span>` : ''}
             </div>
             <div class="dim-actions">
-              <button class="mini-action-btn" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(item.name)} (${d.label})" type="button">${escapeHtml(t('btnCopy'))}</button>
+              <button class="mini-action-btn" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(itemLabel)} (${d.label})" type="button">${escapeHtml(t('btnCopy'))}</button>
               <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">${escapeHtml(t('btnOpen'))}</a>
             </div>
           </div>
@@ -693,7 +709,7 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
 
     card.innerHTML = `
       <div class="asset-thumb-wrap" data-preview-item="${escapeHtml(item.id)}">
-        <img class="asset-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+        <img class="asset-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(itemLabel)}" loading="lazy" />
         <div class="asset-thumb-overlay">
           <span class="mini-action-btn">${escapeHtml(t('btnPreview'))}</span>
           <button class="mini-action-btn" data-try-backdrop="${escapeHtml(item.id)}" type="button">${escapeHtml(t('btnTryBackdrop'))}</button>
@@ -702,7 +718,7 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
       <div class="asset-body">
         <div class="asset-head">
           <div>
-            <h3 class="asset-name">${escapeHtml(item.name)}</h3>
+            <h3 class="asset-name">${escapeHtml(itemLabel)}</h3>
             <div class="asset-id mono">${escapeHtml(item.id)}</div>
           </div>
           ${isGitHubConfigured() ? `
@@ -897,15 +913,17 @@ function renderAppearanceScreen() {
     `;
   }).join('');
 
+  const lang = getLang();
   const hostedWallpapers = state.categoryCache.get('wallpapers')?.items || [];
   const hostedCards = hostedWallpapers.map((item) => {
     const wpId = `asset:${item.id}`;
     const isAct = !state.appearance.customWallpaper && state.appearance.wallpaper === wpId;
     const thumbUrl = getDisplayImageUrl('wallpapers', item, 'thumbnail');
+    const wpLabel = getLocalizedName(item, lang);
     return `
       <button type="button" class="wp-card ${isAct ? 'active' : ''}" data-wp="${escapeHtml(wpId)}">
         <div class="wp-card-thumb" style="background-image:url('${escapeHtml(thumbUrl)}');"></div>
-        <div class="wp-card-cap">${escapeHtml(item.name)}</div>
+        <div class="wp-card-cap">${escapeHtml(wpLabel)}</div>
       </button>
     `;
   }).join('');
@@ -1225,9 +1243,64 @@ function renderAboutScreen() {
 
 function renderApiExplorer() {
   const baseUrl = getPagesBaseUrl();
-  const categoriesEndpoint = `${baseUrl}/api/categories.json`;
-  const activeCatDoc = state.categoryCache.get(state.activeCategoryId);
-  const activeCatEndpoint = `${baseUrl}/api/categories/${state.activeCategoryId}.json`;
+  const apiLangs = state.categoriesDoc?.languages || DEFAULT_CONFIG.apiLanguages;
+  const selLang = state.apiLangPreview || 'default';
+  const langPrefix = selLang === 'default' ? '' : `${selLang}/`;
+
+  const categoriesEndpoint = `${baseUrl}/api/${langPrefix}categories.json`;
+  const activeCatEndpoint = `${baseUrl}/api/${langPrefix}categories/${state.activeCategoryId}.json`;
+
+  const buildPreviewCats = () => {
+    const doc = state.categoriesDoc;
+    if (!doc || selLang === 'default') return doc || {};
+    return {
+      version: doc.version || '1.1',
+      language: selLang,
+      languages: apiLangs,
+      baseUrl: doc.baseUrl || baseUrl,
+      updatedAt: doc.updatedAt,
+      categories: (doc.categories || []).map((c) => ({
+        id: c.id,
+        name: getLocalizedName(c, selLang),
+        names: c.names,
+        description: getLocalizedDescription(c, selLang),
+        itemCount: c.itemCount,
+        endpoint: `${baseUrl}/api/${selLang}/categories/${c.id}.json`
+      }))
+    };
+  };
+
+  const buildPreviewCat = () => {
+    const doc = state.categoryCache.get(state.activeCategoryId);
+    if (!doc || selLang === 'default') return doc || {};
+    return {
+      version: doc.version || '1.1',
+      language: selLang,
+      languages: apiLangs,
+      category: {
+        id: doc.category.id,
+        name: getLocalizedName(doc.category, selLang),
+        names: doc.category.names,
+        description: getLocalizedDescription(doc.category, selLang)
+      },
+      updatedAt: doc.updatedAt,
+      items: (doc.items || []).map((it) => ({
+        id: it.id,
+        name: getLocalizedName(it, selLang),
+        names: it.names,
+        createdAt: it.createdAt,
+        dimensions: it.dimensions
+      }))
+    };
+  };
+
+  const langTabs = ['default', ...apiLangs]
+    .map((code) => {
+      const label = code === 'default' ? 'Default (all)' : code.toUpperCase();
+      const active = selLang === code ? 'glass-btn-primary' : '';
+      return `<button type="button" class="glass-btn ${active}" data-api-lang="${escapeHtml(code)}">${escapeHtml(label)}</button>`;
+    })
+    .join('');
 
   els.viewContent.innerHTML = `
     <section class="glass-panel view-header">
@@ -1236,9 +1309,11 @@ function renderApiExplorer() {
           <h1 class="view-title">${escapeHtml(t('apiTitle'))}</h1>
           <span class="view-badge">CORS</span>
           <span class="view-badge">WebP</span>
+          <span class="view-badge">i18n (${escapeHtml(apiLangs.join(', ').toUpperCase())})</span>
         </div>
         <p class="view-description">${escapeHtml(t('apiSub'))}</p>
       </div>
+      <div class="view-header-actions">${langTabs}</div>
     </section>
 
     <div class="api-grid">
@@ -1249,7 +1324,7 @@ function renderApiExplorer() {
           <span class="api-url-text mono">${escapeHtml(categoriesEndpoint)}</span>
           <button id="btn-copy-root-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
         </div>
-        <pre class="json-preview mono">${escapeHtml(JSON.stringify(state.categoriesDoc || {}, null, 2))}</pre>
+        <pre class="json-preview mono">${escapeHtml(JSON.stringify(buildPreviewCats(), null, 2))}</pre>
       </section>
 
       <section class="glass-panel api-card">
@@ -1259,10 +1334,17 @@ function renderApiExplorer() {
           <span class="api-url-text mono">${escapeHtml(activeCatEndpoint)}</span>
           <button id="btn-copy-active-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
         </div>
-        <pre class="json-preview mono">${escapeHtml(JSON.stringify(activeCatDoc || {}, null, 2))}</pre>
+        <pre class="json-preview mono">${escapeHtml(JSON.stringify(buildPreviewCat(), null, 2))}</pre>
       </section>
     </div>
   `;
+
+  els.viewContent.querySelectorAll('[data-api-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.apiLangPreview = btn.dataset.apiLang;
+      renderApiExplorer();
+    });
+  });
 
   document.getElementById('btn-copy-root-api')?.addEventListener('click', () => {
     copyText(categoriesEndpoint, t('apiListCategories'));
@@ -1300,6 +1382,7 @@ function closeModal() {
 /* ---------- Lightbox Modal ---------- */
 
 function openLightboxModal(categoryId, item) {
+  const itemLabel = getLocalizedName(item, getLang());
   const fullhdUrl = getDisplayImageUrl(categoryId, item, 'fullhd') || getDisplayImageUrl(categoryId, item, '4k');
   const dimsHtml = DEFAULT_CONFIG.dimensions
     .filter((d) => item.dimensions?.[d.key])
@@ -1313,7 +1396,7 @@ function openLightboxModal(categoryId, item) {
             ${info.sizeBytes ? `<span class="dim-size">${formatBytes(info.sizeBytes)}</span>` : ''}
           </div>
           <div class="dim-actions">
-            <button class="mini-action-btn" data-lb-copy="${escapeHtml(info.url)}" data-lb-label="${escapeHtml(item.name)} (${d.label})" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+            <button class="mini-action-btn" data-lb-copy="${escapeHtml(info.url)}" data-lb-label="${escapeHtml(itemLabel)} (${d.label})" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
             <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">${escapeHtml(t('btnOpen'))}</a>
           </div>
         </div>
@@ -1322,9 +1405,9 @@ function openLightboxModal(categoryId, item) {
     .join('');
 
   openModal(
-    item.name,
+    itemLabel,
     `
-      <img class="lightbox-img" src="${escapeHtml(fullhdUrl)}" alt="${escapeHtml(item.name)}" />
+      <img class="lightbox-img" src="${escapeHtml(fullhdUrl)}" alt="${escapeHtml(itemLabel)}" />
       <div class="dimension-list">${dimsHtml}</div>
       <div class="modal-footer">
         <button id="btn-lb-backdrop" class="glass-btn" type="button">${escapeHtml(t('btnPreviewBackdrop'))}</button>
@@ -1340,7 +1423,7 @@ function openLightboxModal(categoryId, item) {
 
   document.getElementById('btn-lb-backdrop')?.addEventListener('click', () => {
     setLiveBackdrop(fullhdUrl);
-    showToast(t('toastPreviewWp', { name: item.name }), 'success');
+    showToast(t('toastPreviewWp', { name: itemLabel }), 'success');
     closeModal();
   });
 
@@ -1485,13 +1568,18 @@ function openAddItemModal(defaultCategoryId) {
 
         <div class="form-row">
           <div class="form-field">
-            <label for="item-name">${escapeHtml(t('itemNameLbl'))}</label>
-            <input id="item-name" class="glass-input" type="text" required placeholder="${escapeHtml(t('itemNamePh'))}" />
+            <label for="item-name">${escapeHtml(t('itemNameLbl'))} (EN)</label>
+            <input id="item-name" class="glass-input" type="text" required placeholder="e.g. Seaside" />
           </div>
           <div class="form-field">
-            <label for="item-id">${escapeHtml(t('itemIdLbl'))}</label>
-            <input id="item-id" class="glass-input mono" type="text" required pattern="[a-z0-9-]+" placeholder="${escapeHtml(t('itemIdPh'))}" />
+            <label for="item-name-fr">${escapeHtml(t('itemNameLbl'))} (FR)</label>
+            <input id="item-name-fr" class="glass-input" type="text" placeholder="ex. Bord de mer" />
           </div>
+        </div>
+
+        <div class="form-field">
+          <label for="item-id">${escapeHtml(t('itemIdLbl'))}</label>
+          <input id="item-id" class="glass-input mono" type="text" required pattern="[a-z0-9-]+" placeholder="${escapeHtml(t('itemIdPh'))}" />
         </div>
 
         <div class="modal-footer">
@@ -1596,6 +1684,7 @@ function openAddItemModal(defaultCategoryId) {
 
     const categoryId = document.getElementById('item-category').value;
     const itemName = nameInput.value.trim();
+    const itemNameFr = (document.getElementById('item-name-fr')?.value || '').trim();
     const itemId = slugify(idInput.value);
 
     if (!itemName || !itemId) {
@@ -1611,6 +1700,10 @@ function openAddItemModal(defaultCategoryId) {
         categoryId,
         itemId,
         itemName,
+        names: {
+          en: itemName,
+          fr: itemNameFr || itemName
+        },
         variants: generatedResult.variants
       });
 

@@ -1,14 +1,35 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "baseUrl": "https://patrice-dardoize.github.io/babel-assets",
-  "updatedAt": "2026-12-21T13:27:00.065Z",
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "defaultLanguage": "en",
+  "localizedEndpoints": {
+    "en": "https://patrice-dardoize.github.io/babel-assets/api/en/categories.json",
+    "fr": "https://patrice-dardoize.github.io/babel-assets/api/fr/categories.json"
+  },
+  "updatedAt": "2026-12-21T13:31:40.783Z",
   "categories": [
     {
       "id": "wallpapers",
       "name": "Wallpapers",
+      "names": {
+        "en": "Wallpapers",
+        "fr": "Fonds d'écran"
+      },
       "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
+      "descriptions": {
+        "en": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
+        "fr": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
+      },
       "itemCount": 10,
-      "endpoint": "https://patrice-dardoize.github.io/babel-assets/api/categories/wallpapers.json"
+      "endpoint": "https://patrice-dardoize.github.io/babel-assets/api/categories/wallpapers.json",
+      "localizedEndpoints": {
+        "en": "https://patrice-dardoize.github.io/babel-assets/api/en/categories/wallpapers.json",
+        "fr": "https://patrice-dardoize.github.io/babel-assets/api/fr/categories/wallpapers.json"
+      }
     }
   ]
 }

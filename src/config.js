@@ -1,11 +1,12 @@
 export const DEFAULT_CONFIG = {
   appName: 'Babel Assets',
-  version: '1.2.5',
+  version: '1.3.0',
   buildTag: 'Liquid Glass',
   githubOwner: 'patrice-dardoize',
   githubRepo: 'babel-assets',
   githubBranch: 'main',
   pagesBaseUrl: 'https://patrice-dardoize.github.io/babel-assets',
+  apiLanguages: ['en', 'fr'],
   dimensions: [
     { key: '4k', label: '4K', width: 3840, quality: 0.86 },
     { key: 'fullhd', label: 'FullHD', width: 1920, quality: 0.84 },

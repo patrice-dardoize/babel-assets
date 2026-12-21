@@ -6,30 +6,32 @@ Liquid Glass PWA & static JSON API hosting shared wallpapers and media assets fo
 - **Stack**: Zero-build Vanilla HTML, CSS (Babel Liquid Glass), ES Modules JS, PWA (`manifest.webmanifest` + `sw.js`).
 - **Format**: WebP (`4k`, `fullhd`, `thumbnail`).
 
-## Static JSON API
+## Static JSON API (Multilingual)
 
 All endpoints are publicly readable with CORS enabled via GitHub Pages.
 
-### List Categories
+### Default Endpoints (all translations included in `names`)
 
 ```
 GET https://patrice-dardoize.github.io/babel-assets/api/categories.json
-```
-
-### List Items in a Category
-
-```
 GET https://patrice-dardoize.github.io/babel-assets/api/categories/wallpapers.json
 ```
 
+### Language-Specific Endpoints (`en`, `fr`, extensible)
+
+API consumers can request a specific language directly via the URL path:
+
+```
+GET https://patrice-dardoize.github.io/babel-assets/api/fr/categories.json
+GET https://patrice-dardoize.github.io/babel-assets/api/fr/categories/wallpapers.json
+
+GET https://patrice-dardoize.github.io/babel-assets/api/en/categories.json
+GET https://patrice-dardoize.github.io/babel-assets/api/en/categories/wallpapers.json
+```
+
 Each item exposes:
-- `id`: URL-safe slug
-- `name`: Display name
+- `id`: URL-safe slug (e.g. `"seaside"`)
+- `name`: Display name resolved in the requested language (defaults to English on `/api/categories/...`)
+- `names`: Map of all available translations (e.g. `{ "en": "Seaside", "fr": "Bord de mer" }`)
 - `createdAt`: ISO-8601 timestamp
 - `dimensions`: Object keyed by `4k`, `fullhd`, and `thumbnail`, each containing `width`, `height`, `format` (`"webp"`), `sizeBytes`, and `url`.
-
-## Managing Assets from the PWA
-
-1. Open the PWA and click **Read-only** in the top-right header.
-2. Enter a GitHub Fine-Grained Personal Access Token scoped to `patrice-dardoize/babel-assets` with **Contents: Read and write**.
-3. Create new categories or drop images to automatically generate `4k`, `fullhd`, and `thumbnail` WebP variants in the browser and publish them in a single atomic commit.

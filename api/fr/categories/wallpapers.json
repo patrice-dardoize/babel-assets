@@ -1,0 +1,340 @@
+{
+  "version": "1.1",
+  "language": "fr",
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "category": {
+    "id": "wallpapers",
+    "name": "Fonds d'écran",
+    "names": {
+      "en": "Wallpapers",
+      "fr": "Fonds d'écran"
+    },
+    "description": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
+  },
+  "updatedAt": "2026-12-21T13:31:40.783Z",
+  "items": [
+    {
+      "id": "spring",
+      "name": "Printemps",
+      "names": {
+        "en": "Spring",
+        "fr": "Printemps"
+      },
+      "createdAt": "2026-12-20T17:16:07.236Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2143,
+          "format": "webp",
+          "sizeBytes": 455948,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/spring/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1072,
+          "format": "webp",
+          "sizeBytes": 171950,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/spring/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 268,
+          "format": "webp",
+          "sizeBytes": 25938,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/spring/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "summer",
+      "name": "Été",
+      "names": {
+        "en": "Summer",
+        "fr": "Été"
+      },
+      "createdAt": "2026-12-20T17:16:07.236Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2143,
+          "format": "webp",
+          "sizeBytes": 942378,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/summer/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1072,
+          "format": "webp",
+          "sizeBytes": 413544,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/summer/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 268,
+          "format": "webp",
+          "sizeBytes": 40530,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/summer/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "autumn",
+      "name": "Automne",
+      "names": {
+        "en": "Autumn",
+        "fr": "Automne"
+      },
+      "createdAt": "2026-12-20T17:16:07.236Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2143,
+          "format": "webp",
+          "sizeBytes": 894186,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/autumn/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1072,
+          "format": "webp",
+          "sizeBytes": 385310,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/autumn/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 268,
+          "format": "webp",
+          "sizeBytes": 36984,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/autumn/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "winter",
+      "name": "Hiver",
+      "names": {
+        "en": "Winter",
+        "fr": "Hiver"
+      },
+      "createdAt": "2026-12-20T17:16:07.236Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2143,
+          "format": "webp",
+          "sizeBytes": 254228,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/winter/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1072,
+          "format": "webp",
+          "sizeBytes": 82222,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/winter/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 268,
+          "format": "webp",
+          "sizeBytes": 8978,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/winter/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "starry",
+      "name": "Nuit étoilée",
+      "names": {
+        "en": "Starry Night",
+        "fr": "Nuit étoilée"
+      },
+      "createdAt": "2026-12-20T17:16:07.236Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2143,
+          "format": "webp",
+          "sizeBytes": 657954,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1072,
+          "format": "webp",
+          "sizeBytes": 255066,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 268,
+          "format": "webp",
+          "sizeBytes": 16478,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/starry/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "desert",
+      "name": "Désert",
+      "names": {
+        "en": "Desert",
+        "fr": "Désert"
+      },
+      "createdAt": "2026-12-20T18:58:17.232Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 230976,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/desert/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 75540,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/desert/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 7648,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/desert/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "mountain",
+      "name": "Montagne",
+      "names": {
+        "en": "Mountain",
+        "fr": "Montagne"
+      },
+      "createdAt": "2026-12-20T18:58:17.232Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 728020,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mountain/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 306768,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mountain/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 27502,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mountain/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "volcano",
+      "name": "Volcan",
+      "names": {
+        "en": "Volcano",
+        "fr": "Volcan"
+      },
+      "createdAt": "2026-12-20T18:58:17.232Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 339492,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 126858,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 11974,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/volcano/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurore",
+      "names": {
+        "en": "Aurora",
+        "fr": "Aurore"
+      },
+      "createdAt": "2026-12-20T20:01:21.294Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 476824,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 171298,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 13424,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "seaside",
+      "name": "Bord de mer",
+      "names": {
+        "en": "Seaside",
+        "fr": "Bord de mer"
+      },
+      "createdAt": "2026-12-21T13:27:00.065Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 417138,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/seaside/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 163384,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/seaside/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 13878,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/seaside/thumbnail.webp"
+        }
+      }
+    }
+  ]
+}

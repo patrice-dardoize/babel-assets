@@ -1,0 +1,23 @@
+{
+  "version": "1.1",
+  "language": "en",
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "baseUrl": "https://patrice-dardoize.github.io/babel-assets",
+  "updatedAt": "2026-12-21T13:31:40.783Z",
+  "categories": [
+    {
+      "id": "wallpapers",
+      "name": "Wallpapers",
+      "names": {
+        "en": "Wallpapers",
+        "fr": "Fonds d'écran"
+      },
+      "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
+      "itemCount": 10,
+      "endpoint": "https://patrice-dardoize.github.io/babel-assets/api/en/categories/wallpapers.json"
+    }
+  ]
+}

@@ -1,15 +1,32 @@
 {
-  "version": "1.0",
+  "version": "1.1",
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "defaultLanguage": "en",
   "category": {
     "id": "wallpapers",
     "name": "Wallpapers",
-    "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho"
+    "names": {
+      "en": "Wallpapers",
+      "fr": "Fonds d'écran"
+    },
+    "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
+    "descriptions": {
+      "en": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
+      "fr": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
+    }
   },
-  "updatedAt": "2026-12-21T13:27:00.065Z",
+  "updatedAt": "2026-12-21T13:31:40.783Z",
   "items": [
     {
       "id": "spring",
       "name": "Spring",
+      "names": {
+        "en": "Spring",
+        "fr": "Printemps"
+      },
       "createdAt": "2026-12-20T17:16:07.236Z",
       "dimensions": {
         "4k": {
@@ -38,6 +55,10 @@
     {
       "id": "summer",
       "name": "Summer",
+      "names": {
+        "en": "Summer",
+        "fr": "Été"
+      },
       "createdAt": "2026-12-20T17:16:07.236Z",
       "dimensions": {
         "4k": {
@@ -66,6 +87,10 @@
     {
       "id": "autumn",
       "name": "Autumn",
+      "names": {
+        "en": "Autumn",
+        "fr": "Automne"
+      },
       "createdAt": "2026-12-20T17:16:07.236Z",
       "dimensions": {
         "4k": {
@@ -94,6 +119,10 @@
     {
       "id": "winter",
       "name": "Winter",
+      "names": {
+        "en": "Winter",
+        "fr": "Hiver"
+      },
       "createdAt": "2026-12-20T17:16:07.236Z",
       "dimensions": {
         "4k": {
@@ -122,6 +151,10 @@
     {
       "id": "starry",
       "name": "Starry Night",
+      "names": {
+        "en": "Starry Night",
+        "fr": "Nuit étoilée"
+      },
       "createdAt": "2026-12-20T17:16:07.236Z",
       "dimensions": {
         "4k": {
@@ -150,6 +183,10 @@
     {
       "id": "desert",
       "name": "Desert",
+      "names": {
+        "en": "Desert",
+        "fr": "Désert"
+      },
       "createdAt": "2026-12-20T18:58:17.232Z",
       "dimensions": {
         "4k": {
@@ -178,6 +215,10 @@
     {
       "id": "mountain",
       "name": "Mountain",
+      "names": {
+        "en": "Mountain",
+        "fr": "Montagne"
+      },
       "createdAt": "2026-12-20T18:58:17.232Z",
       "dimensions": {
         "4k": {
@@ -206,6 +247,10 @@
     {
       "id": "volcano",
       "name": "Volcano",
+      "names": {
+        "en": "Volcano",
+        "fr": "Volcan"
+      },
       "createdAt": "2026-12-20T18:58:17.232Z",
       "dimensions": {
         "4k": {
@@ -234,6 +279,10 @@
     {
       "id": "aurora",
       "name": "Aurora",
+      "names": {
+        "en": "Aurora",
+        "fr": "Aurore"
+      },
       "createdAt": "2026-12-20T20:01:21.294Z",
       "dimensions": {
         "4k": {
@@ -262,6 +311,10 @@
     {
       "id": "seaside",
       "name": "Seaside",
+      "names": {
+        "en": "Seaside",
+        "fr": "Bord de mer"
+      },
       "createdAt": "2026-12-21T13:27:00.065Z",
       "dimensions": {
         "4k": {

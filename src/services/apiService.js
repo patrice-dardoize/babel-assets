@@ -1,3 +1,4 @@
+import { DEFAULT_CONFIG } from '../config.js';
 import {
   commitAtomicChanges,
   getGitHubConfig,
@@ -7,6 +8,25 @@ import {
 } from './githubService.js';
 
 /**
+ * Resolve the display name of a category or item in the requested language,
+ * falling back to English ("en") and then the legacy `name` field.
+ */
+export function getLocalizedName(entry, lang = 'en') {
+  if (!entry) return '';
+  const code = String(lang || 'en').toLowerCase().split('-')[0];
+  return entry.names?.[code] || entry.names?.en || entry.name || entry.id || '';
+}
+
+/**
+ * Resolve the description of a category in the requested language.
+ */
+export function getLocalizedDescription(entry, lang = 'en') {
+  if (!entry) return '';
+  const code = String(lang || 'en').toLowerCase().split('-')[0];
+  return entry.descriptions?.[code] || entry.descriptions?.en || entry.description || '';
+}
+
+/**
  * Resolve an asset URL so it works both on GitHub Pages and on localhost preview.
  */
 export function resolvePreviewUrl(url) {
@@ -14,7 +34,6 @@ export function resolvePreviewUrl(url) {
   const pagesBase = getPagesBaseUrl();
   if (url.startsWith(`${pagesBase}/`)) {
     const rel = url.slice(pagesBase.length + 1);
-    // Use relative path on localhost or same-origin Pages so local assets load immediately
     if (
       window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1' ||
@@ -27,17 +46,84 @@ export function resolvePreviewUrl(url) {
 }
 
 /**
+ * Build localized static JSON file upserts (/api/<lang>/categories.json and /api/<lang>/categories/<id>.json)
+ * from master documents so every language endpoint stays in sync in a single atomic commit.
+ */
+function buildLocalizedUpserts({ categoriesDoc, categoryDoc, baseUrl }) {
+  const langs = categoriesDoc.languages?.length
+    ? categoriesDoc.languages
+    : DEFAULT_CONFIG.apiLanguages;
+  const upserts = [];
+
+  for (const lang of langs) {
+    if (categoriesDoc) {
+      const locCats = {
+        version: '1.1',
+        language: lang,
+        languages: langs,
+        baseUrl,
+        updatedAt: categoriesDoc.updatedAt,
+        categories: categoriesDoc.categories.map((cat) => ({
+          id: cat.id,
+          name: getLocalizedName(cat, lang),
+          names: cat.names || { en: cat.name },
+          description: getLocalizedDescription(cat, lang),
+          itemCount: cat.itemCount,
+          endpoint: `${baseUrl}/api/${lang}/categories/${cat.id}.json`
+        }))
+      };
+      upserts.push({
+        path: `api/${lang}/categories.json`,
+        content: JSON.stringify(locCats, null, 2) + '\n',
+        encoding: 'utf-8'
+      });
+    }
+
+    if (categoryDoc) {
+      const catId = categoryDoc.category.id;
+      const locCat = {
+        version: '1.1',
+        language: lang,
+        languages: langs,
+        category: {
+          id: catId,
+          name: getLocalizedName(categoryDoc.category, lang),
+          names: categoryDoc.category.names || { en: categoryDoc.category.name },
+          description: getLocalizedDescription(categoryDoc.category, lang)
+        },
+        updatedAt: categoryDoc.updatedAt,
+        items: (categoryDoc.items || []).map((it) => ({
+          id: it.id,
+          name: getLocalizedName(it, lang),
+          names: it.names || { en: it.name },
+          createdAt: it.createdAt,
+          dimensions: it.dimensions
+        }))
+      };
+      upserts.push({
+        path: `api/${lang}/categories/${catId}.json`,
+        content: JSON.stringify(locCat, null, 2) + '\n',
+        encoding: 'utf-8'
+      });
+    }
+  }
+
+  return upserts;
+}
+
+/**
  * Fetch the list of categories from static JSON API (or GitHub API when preferLive is true).
  */
-export async function fetchCategories({ preferLive = false } = {}) {
+export async function fetchCategories({ preferLive = false, lang = null } = {}) {
+  const path = lang ? `api/${lang}/categories.json` : 'api/categories.json';
   if (preferLive && isGitHubConfigured()) {
     try {
-      return await readRepoJson('api/categories.json');
+      return await readRepoJson(path);
     } catch {
       // Fall back to static endpoint
     }
   }
-  const res = await fetch(`./api/categories.json?t=${Date.now()}`, { cache: 'no-cache' });
+  const res = await fetch(`./${path}?t=${Date.now()}`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Failed to load categories (${res.status})`);
   return res.json();
 }
@@ -45,8 +131,10 @@ export async function fetchCategories({ preferLive = false } = {}) {
 /**
  * Fetch items for a specific category from static JSON API (or GitHub API when preferLive is true).
  */
-export async function fetchCategoryItems(categoryId, { preferLive = false } = {}) {
-  const path = `api/categories/${categoryId}.json`;
+export async function fetchCategoryItems(categoryId, { preferLive = false, lang = null } = {}) {
+  const path = lang
+    ? `api/${lang}/categories/${categoryId}.json`
+    : `api/categories/${categoryId}.json`;
   if (preferLive && isGitHubConfigured()) {
     try {
       return await readRepoJson(path);
@@ -60,43 +148,76 @@ export async function fetchCategoryItems(categoryId, { preferLive = false } = {}
 }
 
 /**
- * Create a new category and commit both api/categories.json and api/categories/<id>.json.
+ * Create a new category and commit both master & localized API JSONs atomically.
  */
-export async function createCategory({ id, name, description }) {
+export async function createCategory({ id, name, names, description, descriptions }) {
   const baseUrl = getPagesBaseUrl();
   const now = new Date().toISOString();
 
-  // Read latest categories.json from GitHub to avoid stale overwrites
   const categoriesDoc = await readRepoJson('api/categories.json');
   if (categoriesDoc.categories.some((c) => c.id === id)) {
     throw new Error(`Category "${id}" already exists.`);
   }
 
+  const langs = categoriesDoc.languages?.length
+    ? categoriesDoc.languages
+    : DEFAULT_CONFIG.apiLanguages;
+
+  const normalizedNames = {
+    en: (names?.en || name || '').trim(),
+    fr: (names?.fr || names?.en || name || '').trim(),
+    ...(names || {})
+  };
+  const normalizedDescs = {
+    en: (descriptions?.en || description || '').trim(),
+    fr: (descriptions?.fr || descriptions?.en || description || '').trim(),
+    ...(descriptions || {})
+  };
+
   const categoryMeta = {
     id,
-    name: name.trim(),
-    description: (description || '').trim()
+    name: normalizedNames.en,
+    names: normalizedNames,
+    description: normalizedDescs.en,
+    descriptions: normalizedDescs
   };
 
   const newCategoryEntry = {
     ...categoryMeta,
     itemCount: 0,
-    endpoint: `${baseUrl}/api/categories/${id}.json`
+    endpoint: `${baseUrl}/api/categories/${id}.json`,
+    localizedEndpoints: Object.fromEntries(
+      langs.map((l) => [l, `${baseUrl}/api/${l}/categories/${id}.json`])
+    )
   };
 
   const updatedCategoriesDoc = {
     ...categoriesDoc,
+    version: '1.1',
     baseUrl,
+    languages: langs,
+    defaultLanguage: 'en',
+    localizedEndpoints: Object.fromEntries(
+      langs.map((l) => [l, `${baseUrl}/api/${l}/categories.json`])
+    ),
     updatedAt: now,
     categories: [...categoriesDoc.categories, newCategoryEntry]
   };
 
   const newCategoryDoc = {
-    version: '1.0',
+    version: '1.1',
+    languages: langs,
+    defaultLanguage: 'en',
     category: categoryMeta,
     updatedAt: now,
     items: []
   };
+
+  const localizedUpserts = buildLocalizedUpserts({
+    categoriesDoc: updatedCategoriesDoc,
+    categoryDoc: newCategoryDoc,
+    baseUrl
+  });
 
   const commit = await commitAtomicChanges(
     [
@@ -109,9 +230,10 @@ export async function createCategory({ id, name, description }) {
         path: `api/categories/${id}.json`,
         content: JSON.stringify(newCategoryDoc, null, 2) + '\n',
         encoding: 'utf-8'
-      }
+      },
+      ...localizedUpserts
     ],
-    `feat(api): add category "${name.trim()}" (${id})`
+    `feat(api): add category "${normalizedNames.en}" (${id})`
   );
 
   return {
@@ -122,9 +244,10 @@ export async function createCategory({ id, name, description }) {
 }
 
 /**
- * Add an item with its generated WebP variants (4k, fullhd, thumbnail) to a category in one atomic commit.
+ * Add an item with localized names & generated WebP variants (4k, fullhd, thumbnail)
+ * updating master & localized endpoints in one atomic commit.
  */
-export async function addItemToCategory({ categoryId, itemId, itemName, variants }) {
+export async function addItemToCategory({ categoryId, itemId, itemName, names, variants }) {
   const baseUrl = getPagesBaseUrl();
   const cfg = getGitHubConfig();
   const now = new Date().toISOString();
@@ -157,9 +280,16 @@ export async function addItemToCategory({ categoryId, itemId, itemName, variants
     });
   }
 
+  const normalizedNames = {
+    en: (names?.en || itemName || '').trim(),
+    fr: (names?.fr || names?.en || itemName || '').trim(),
+    ...(names || {})
+  };
+
   const newItem = {
     id: itemId,
-    name: itemName.trim(),
+    name: normalizedNames.en,
+    names: normalizedNames,
     createdAt: now,
     dimensions
   };
@@ -182,6 +312,12 @@ export async function addItemToCategory({ categoryId, itemId, itemName, variants
     )
   };
 
+  const localizedUpserts = buildLocalizedUpserts({
+    categoriesDoc: updatedCategoriesDoc,
+    categoryDoc: updatedCategoryDoc,
+    baseUrl
+  });
+
   const commit = await commitAtomicChanges(
     [
       ...imageUpserts,
@@ -194,12 +330,12 @@ export async function addItemToCategory({ categoryId, itemId, itemName, variants
         path: 'api/categories.json',
         content: JSON.stringify(updatedCategoriesDoc, null, 2) + '\n',
         encoding: 'utf-8'
-      }
+      },
+      ...localizedUpserts
     ],
-    `feat(${categoryId}): add item "${itemName.trim()}" (${itemId})`
+    `feat(${categoryId}): add item "${normalizedNames.en}" (${itemId})`
   );
 
-  // Also attach raw GitHub URLs as immediate fallback before GitHub Pages finishes deploying
   const rawBase = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}`;
   const immediatePreviews = {};
   for (const key of Object.keys(variants)) {
@@ -254,6 +390,12 @@ export async function deleteItemFromCategory({ categoryId, itemId }) {
     )
   };
 
+  const localizedUpserts = buildLocalizedUpserts({
+    categoriesDoc: updatedCategoriesDoc,
+    categoryDoc: updatedCategoryDoc,
+    baseUrl
+  });
+
   const commit = await commitAtomicChanges(
     [
       {
@@ -265,7 +407,8 @@ export async function deleteItemFromCategory({ categoryId, itemId }) {
         path: 'api/categories.json',
         content: JSON.stringify(updatedCategoriesDoc, null, 2) + '\n',
         encoding: 'utf-8'
-      }
+      },
+      ...localizedUpserts
     ],
     `chore(${categoryId}): remove item "${target.name}" (${itemId})`,
     deletions
