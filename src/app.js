@@ -681,57 +681,82 @@ function renderAssetCards(categoryId, catDoc, preFiltered) {
   grid.className = `assets-grid${viewMode === 'list' ? ' view-list' : viewMode === 'compact' ? ' view-compact' : ''}`;
 
   const lang = getLang();
+  const isCompact = viewMode === 'compact';
   for (const item of items) {
     const itemLabel = getLocalizedName(item, lang);
     const thumbSrc = getDisplayImageUrl(categoryId, item, 'thumbnail') || getDisplayImageUrl(categoryId, item, 'fullhd');
     const card = document.createElement('article');
     card.className = 'glass-card asset-card';
 
-    const dimRowsHtml = DEFAULT_CONFIG.dimensions
-      .filter((d) => item.dimensions?.[d.key])
-      .map((d) => {
-        const info = item.dimensions[d.key];
-        return `
-          <div class="dimension-row">
-            <div class="dim-meta">
-              <span class="dim-badge">${escapeHtml(d.label)}</span>
-              <span class="dim-res mono">${info.width}×${info.height}</span>
-              ${info.sizeBytes ? `<span class="dim-size">${formatBytes(info.sizeBytes)}</span>` : ''}
-            </div>
-            <div class="dim-actions">
-              <button class="mini-action-btn" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(itemLabel)} (${d.label})" type="button">${escapeHtml(t('btnCopy'))}</button>
-              <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">${escapeHtml(t('btnOpen'))}</a>
-            </div>
-          </div>
-        `;
-      })
-      .join('');
+    const availableDims = DEFAULT_CONFIG.dimensions.filter((d) => item.dimensions?.[d.key]);
 
-    card.innerHTML = `
-      <div class="asset-thumb-wrap" data-preview-item="${escapeHtml(item.id)}">
-        <img class="asset-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(itemLabel)}" loading="lazy" />
-        <div class="asset-thumb-overlay">
-          <span class="mini-action-btn">${escapeHtml(t('btnPreview'))}</span>
-          <button class="mini-action-btn" data-try-backdrop="${escapeHtml(item.id)}" type="button">${escapeHtml(t('btnTryBackdrop'))}</button>
-        </div>
-      </div>
-      <div class="asset-body">
-        <div class="asset-head">
-          <div>
-            <h3 class="asset-name">${escapeHtml(itemLabel)}</h3>
-            <div class="asset-id mono">${escapeHtml(item.id)}</div>
+    if (isCompact) {
+      const compactPillsHtml = availableDims
+        .map((d) => {
+          const info = item.dimensions[d.key];
+          return `<button class="dim-badge compact-dim-pill" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(itemLabel)} (${d.label})" title="${escapeHtml(d.label)} (${info.width}×${info.height}) — ${escapeHtml(t('btnCopyUrl'))}" type="button">${escapeHtml(d.label)}</button>`;
+        })
+        .join('');
+
+      card.innerHTML = `
+        <div class="asset-thumb-wrap" data-preview-item="${escapeHtml(item.id)}">
+          <img class="asset-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(itemLabel)}" loading="lazy" />
+          <div class="asset-thumb-overlay">
+            <span class="mini-action-btn">${escapeHtml(t('btnPreview'))}</span>
+            <button class="mini-action-btn" data-try-backdrop="${escapeHtml(item.id)}" type="button">${escapeHtml(t('btnTryBackdrop'))}</button>
           </div>
-          ${isGitHubConfigured() ? `
-            <button class="mini-action-btn" data-delete-item="${escapeHtml(item.id)}" type="button" style="color:var(--accent-rose)">
-              ${escapeHtml(t('btnDelete'))}
-            </button>
-          ` : ''}
         </div>
-        <div class="dimension-list">
-          ${dimRowsHtml}
+        <div class="asset-compact-row">
+          <h3 class="asset-name compact-name" title="${escapeHtml(itemLabel)}">${escapeHtml(itemLabel)}</h3>
+          <div class="compact-badges">${compactPillsHtml}</div>
         </div>
-      </div>
-    `;
+      `;
+    } else {
+      const dimRowsHtml = availableDims
+        .map((d) => {
+          const info = item.dimensions[d.key];
+          return `
+            <div class="dimension-row">
+              <div class="dim-meta">
+                <span class="dim-badge">${escapeHtml(d.label)}</span>
+                <span class="dim-res mono">${info.width}×${info.height}</span>
+                ${info.sizeBytes ? `<span class="dim-size">${formatBytes(info.sizeBytes)}</span>` : ''}
+              </div>
+              <div class="dim-actions">
+                <button class="mini-action-btn" data-copy-url="${escapeHtml(info.url)}" data-copy-label="${escapeHtml(itemLabel)} (${d.label})" type="button">${escapeHtml(t('btnCopy'))}</button>
+                <a class="mini-action-btn" href="${escapeHtml(getDisplayImageUrl(categoryId, item, d.key))}" target="_blank" rel="noopener">${escapeHtml(t('btnOpen'))}</a>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      card.innerHTML = `
+        <div class="asset-thumb-wrap" data-preview-item="${escapeHtml(item.id)}">
+          <img class="asset-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(itemLabel)}" loading="lazy" />
+          <div class="asset-thumb-overlay">
+            <span class="mini-action-btn">${escapeHtml(t('btnPreview'))}</span>
+            <button class="mini-action-btn" data-try-backdrop="${escapeHtml(item.id)}" type="button">${escapeHtml(t('btnTryBackdrop'))}</button>
+          </div>
+        </div>
+        <div class="asset-body">
+          <div class="asset-head">
+            <div>
+              <h3 class="asset-name">${escapeHtml(itemLabel)}</h3>
+              <div class="asset-id mono">${escapeHtml(item.id)}</div>
+            </div>
+            ${isGitHubConfigured() ? `
+              <button class="mini-action-btn" data-delete-item="${escapeHtml(item.id)}" type="button" style="color:var(--accent-rose)">
+                ${escapeHtml(t('btnDelete'))}
+              </button>
+            ` : ''}
+          </div>
+          <div class="dimension-list">
+            ${dimRowsHtml}
+          </div>
+        </div>
+      `;
+    }
 
     card.querySelectorAll('[data-copy-url]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
