@@ -5,7 +5,7 @@
     "name": "Wallpapers",
     "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho"
   },
-  "updatedAt": "2026-12-20T20:01:21.294Z",
+  "updatedAt": "2026-12-21T13:27:00.065Z",
   "items": [
     {
       "id": "spring",
@@ -256,6 +256,34 @@
           "format": "webp",
           "sizeBytes": 13424,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/aurora/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "seaside",
+      "name": "Seaside",
+      "createdAt": "2026-12-21T13:27:00.065Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 417138,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/seaside/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 163384,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/seaside/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 13878,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/seaside/thumbnail.webp"
         }
       }
     }
