@@ -45,7 +45,7 @@ export const fr = {
   btnCancel: 'Annuler',
   btnSave: 'Enregistrer',
   apiTitle: 'API JSON Statique',
-  apiSub: 'Endpoints publics en lecture seule prêts pour BabelHub, BabelFlickr et BabelEcho.',
+  apiSub: 'Endpoints publics en lecture seule.',
   apiListCategories: 'Lister les catégories',
   apiListItems: 'Lister les items de la catégorie',
   appearanceTitle: 'Apparence',
