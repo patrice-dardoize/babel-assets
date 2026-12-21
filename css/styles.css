@@ -778,6 +778,79 @@ a { color: inherit; text-decoration: none; }
   gap: 12px;
 }
 
+.api-card.api-collapsible {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.api-card-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.api-card-summary::-webkit-details-marker {
+  display: none;
+}
+
+.api-card-summary:hover {
+  background: var(--glass-bg-hover);
+}
+
+.api-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.api-summary-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  color: var(--text-dim);
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.api-collapsible[open] .api-summary-chevron {
+  transform: rotate(90deg);
+  color: var(--accent-cyan);
+}
+
+.api-summary-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.api-summary-path {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.api-card-content {
+  padding: 0 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 14px;
+}
+
 .api-endpoint-bar {
   display: flex;
   align-items: center;

@@ -1354,49 +1354,81 @@ function renderApiExplorer() {
     </section>
 
     <div class="api-grid">
-      <section class="glass-panel api-card">
-        <h3 style="margin:0;font-size:15px;">AI &amp; Machine-Readable Documentation</h3>
-        <div class="api-endpoint-bar">
-          <span class="http-method mono">GET</span>
-          <span class="api-url-text mono">${escapeHtml(openApiEndpoint)}</span>
-          <button id="btn-copy-openapi" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+      <details class="glass-panel api-card api-collapsible">
+        <summary class="api-card-summary">
+          <div class="api-summary-left">
+            <span class="api-summary-chevron" aria-hidden="true">▸</span>
+            <h3 class="api-summary-title">AI &amp; Machine-Readable Documentation</h3>
+          </div>
+          <span class="api-summary-path mono hide-mobile">/api/openapi.json · /llms.txt</span>
+        </summary>
+        <div class="api-card-content">
+          <div class="api-endpoint-bar">
+            <span class="http-method mono">GET</span>
+            <span class="api-url-text mono">${escapeHtml(openApiEndpoint)}</span>
+            <button id="btn-copy-openapi" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+          </div>
+          <div class="api-endpoint-bar">
+            <span class="http-method mono">GET</span>
+            <span class="api-url-text mono">${escapeHtml(llmsTxtEndpoint)}</span>
+            <button id="btn-copy-llms" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+          </div>
         </div>
-        <div class="api-endpoint-bar">
-          <span class="http-method mono">GET</span>
-          <span class="api-url-text mono">${escapeHtml(llmsTxtEndpoint)}</span>
-          <button id="btn-copy-llms" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
-        </div>
-      </section>
+      </details>
 
-      <section class="glass-panel api-card">
-        <h3 style="margin:0;font-size:15px;">List Supported Languages</h3>
-        <div class="api-endpoint-bar">
-          <span class="http-method mono">GET</span>
-          <span class="api-url-text mono">${escapeHtml(languagesEndpoint)}</span>
-          <button id="btn-copy-langs-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+      <details class="glass-panel api-card api-collapsible">
+        <summary class="api-card-summary">
+          <div class="api-summary-left">
+            <span class="api-summary-chevron" aria-hidden="true">▸</span>
+            <h3 class="api-summary-title">List Supported Languages</h3>
+          </div>
+          <span class="api-summary-path mono hide-mobile">/api/languages.json</span>
+        </summary>
+        <div class="api-card-content">
+          <div class="api-endpoint-bar">
+            <span class="http-method mono">GET</span>
+            <span class="api-url-text mono">${escapeHtml(languagesEndpoint)}</span>
+            <button id="btn-copy-langs-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+          </div>
+          <pre class="json-preview mono">${escapeHtml(JSON.stringify(languagesPreview, null, 2))}</pre>
         </div>
-        <pre class="json-preview mono">${escapeHtml(JSON.stringify(languagesPreview, null, 2))}</pre>
-      </section>
+      </details>
 
-      <section class="glass-panel api-card">
-        <h3 style="margin:0;font-size:15px;">${escapeHtml(t('apiListCategories'))}</h3>
-        <div class="api-endpoint-bar">
-          <span class="http-method mono">GET</span>
-          <span class="api-url-text mono">${escapeHtml(categoriesEndpoint)}</span>
-          <button id="btn-copy-root-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+      <details class="glass-panel api-card api-collapsible">
+        <summary class="api-card-summary">
+          <div class="api-summary-left">
+            <span class="api-summary-chevron" aria-hidden="true">▸</span>
+            <h3 class="api-summary-title">${escapeHtml(t('apiListCategories'))}</h3>
+          </div>
+          <span class="api-summary-path mono hide-mobile">/api/${escapeHtml(langPrefix)}categories.json</span>
+        </summary>
+        <div class="api-card-content">
+          <div class="api-endpoint-bar">
+            <span class="http-method mono">GET</span>
+            <span class="api-url-text mono">${escapeHtml(categoriesEndpoint)}</span>
+            <button id="btn-copy-root-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+          </div>
+          <pre class="json-preview mono">${escapeHtml(JSON.stringify(buildPreviewCats(), null, 2))}</pre>
         </div>
-        <pre class="json-preview mono">${escapeHtml(JSON.stringify(buildPreviewCats(), null, 2))}</pre>
-      </section>
+      </details>
 
-      <section class="glass-panel api-card">
-        <h3 style="margin:0;font-size:15px;">${escapeHtml(t('apiListItems'))} (<span class="mono">${escapeHtml(state.activeCategoryId)}</span>)</h3>
-        <div class="api-endpoint-bar">
-          <span class="http-method mono">GET</span>
-          <span class="api-url-text mono">${escapeHtml(activeCatEndpoint)}</span>
-          <button id="btn-copy-active-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+      <details class="glass-panel api-card api-collapsible">
+        <summary class="api-card-summary">
+          <div class="api-summary-left">
+            <span class="api-summary-chevron" aria-hidden="true">▸</span>
+            <h3 class="api-summary-title">${escapeHtml(t('apiListItems'))} (<span class="mono">${escapeHtml(state.activeCategoryId)}</span>)</h3>
+          </div>
+          <span class="api-summary-path mono hide-mobile">/api/${escapeHtml(langPrefix)}categories/${escapeHtml(state.activeCategoryId)}.json</span>
+        </summary>
+        <div class="api-card-content">
+          <div class="api-endpoint-bar">
+            <span class="http-method mono">GET</span>
+            <span class="api-url-text mono">${escapeHtml(activeCatEndpoint)}</span>
+            <button id="btn-copy-active-api" class="mini-action-btn" type="button">${escapeHtml(t('btnCopyUrl'))}</button>
+          </div>
+          <pre class="json-preview mono">${escapeHtml(JSON.stringify(buildPreviewCat(), null, 2))}</pre>
         </div>
-        <pre class="json-preview mono">${escapeHtml(JSON.stringify(buildPreviewCat(), null, 2))}</pre>
-      </section>
+      </details>
     </div>
   `;
 
