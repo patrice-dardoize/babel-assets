@@ -6,7 +6,7 @@
     "name": "Fonds d'écran",
     "description": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
   },
-  "updatedAt": "2026-12-25T19:16:42.071Z",
+  "updatedAt": "2026-12-25T20:45:54.274Z",
   "items": [
     {
       "id": "spring",
@@ -313,6 +313,34 @@
           "format": "webp",
           "sizeBytes": 21242,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/snowfall/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "storm",
+      "name": "Tempête",
+      "createdAt": "2026-12-25T20:45:54.274Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 583810,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/storm/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 242662,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/storm/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 23574,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/storm/thumbnail.webp"
         }
       }
     }
