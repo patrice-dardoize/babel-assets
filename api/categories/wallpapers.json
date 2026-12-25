@@ -18,7 +18,7 @@
       "fr": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
     }
   },
-  "updatedAt": "2026-12-25T20:45:54.274Z",
+  "updatedAt": "2026-12-25T21:06:19.136Z",
   "items": [
     {
       "id": "spring",
@@ -401,6 +401,38 @@
           "format": "webp",
           "sizeBytes": 23574,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/storm/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "monument-valley",
+      "name": "Monument Valley",
+      "names": {
+        "en": "Monument Valley",
+        "fr": "Monument Valley"
+      },
+      "createdAt": "2026-12-25T21:06:19.136Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 499056,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/monument-valley/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 194308,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/monument-valley/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 19792,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/monument-valley/thumbnail.webp"
         }
       }
     }
