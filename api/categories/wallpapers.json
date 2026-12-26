@@ -18,7 +18,7 @@
       "fr": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
     }
   },
-  "updatedAt": "2026-12-26T21:23:29.328Z",
+  "updatedAt": "2026-12-26T21:29:12.235Z",
   "items": [
     {
       "id": "spring",
@@ -465,6 +465,358 @@
           "format": "webp",
           "sizeBytes": 16932,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/petit-minou/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "etretat",
+      "name": "Étretat Cliffs",
+      "names": {
+        "en": "Étretat Cliffs",
+        "fr": "Falaises d'Étretat"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 631740,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/etretat/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 266300,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/etretat/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 24040,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/etretat/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "calanques-cassis",
+      "name": "Calanques of Cassis",
+      "names": {
+        "en": "Calanques of Cassis",
+        "fr": "Calanques de Cassis"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 941342,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/calanques-cassis/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 415284,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/calanques-cassis/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 38498,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/calanques-cassis/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "dune-du-pilat",
+      "name": "Dune of Pilat",
+      "names": {
+        "en": "Dune of Pilat",
+        "fr": "Dune du Pilat"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 551622,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/dune-du-pilat/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 218238,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/dune-du-pilat/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 18442,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/dune-du-pilat/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "cote-granit-rose",
+      "name": "Pink Granite Coast",
+      "names": {
+        "en": "Pink Granite Coast",
+        "fr": "Côte de Granit Rose"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 676930,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cote-granit-rose/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 282698,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cote-granit-rose/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 25962,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cote-granit-rose/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "calanques-piana",
+      "name": "Calanques of Piana",
+      "names": {
+        "en": "Calanques of Piana",
+        "fr": "Calanques de Piana"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 686956,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/calanques-piana/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 292896,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/calanques-piana/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 26018,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/calanques-piana/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "pointe-du-raz",
+      "name": "Pointe du Raz",
+      "names": {
+        "en": "Pointe du Raz",
+        "fr": "Pointe du Raz"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 625548,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/pointe-du-raz/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 262036,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/pointe-du-raz/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 23748,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/pointe-du-raz/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "mont-blanc",
+      "name": "Mont Blanc (Lac Blanc)",
+      "names": {
+        "en": "Mont Blanc (Lac Blanc)",
+        "fr": "Mont-Blanc (Lac Blanc)"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 563790,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mont-blanc/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 228996,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mont-blanc/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 22484,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/mont-blanc/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "lac-annecy",
+      "name": "Lake Annecy",
+      "names": {
+        "en": "Lake Annecy",
+        "fr": "Lac d'Annecy"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 563398,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-annecy/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 233748,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-annecy/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 21388,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-annecy/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "cirque-gavarnie",
+      "name": "Cirque de Gavarnie",
+      "names": {
+        "en": "Cirque de Gavarnie",
+        "fr": "Cirque de Gavarnie"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 804326,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cirque-gavarnie/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 345220,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cirque-gavarnie/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 30858,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cirque-gavarnie/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "massif-ecrins",
+      "name": "Écrins Massif",
+      "names": {
+        "en": "Écrins Massif",
+        "fr": "Massif des Écrins"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 755630,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/massif-ecrins/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 320608,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/massif-ecrins/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 30570,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/massif-ecrins/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "lac-sainte-croix",
+      "name": "Lake Sainte-Croix",
+      "names": {
+        "en": "Lake Sainte-Croix",
+        "fr": "Lac de Sainte-Croix"
+      },
+      "createdAt": "2026-12-26T21:29:12.235Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 624762,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-sainte-croix/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 259816,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-sainte-croix/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 20624,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-sainte-croix/thumbnail.webp"
         }
       }
     }
