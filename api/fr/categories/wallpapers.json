@@ -6,7 +6,7 @@
     "name": "Fonds d'écran",
     "description": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
   },
-  "updatedAt": "2026-12-25T21:06:19.136Z",
+  "updatedAt": "2026-12-26T21:23:29.328Z",
   "items": [
     {
       "id": "spring",
@@ -369,6 +369,34 @@
           "format": "webp",
           "sizeBytes": 19792,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/monument-valley/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "petit-minou",
+      "name": "Phare du Petit Minou",
+      "createdAt": "2026-12-26T21:23:29.328Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 426710,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/petit-minou/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 161824,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/petit-minou/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 16932,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/petit-minou/thumbnail.webp"
         }
       }
     }

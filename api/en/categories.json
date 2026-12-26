@@ -2,13 +2,13 @@
   "version": "1.1",
   "language": "en",
   "baseUrl": "https://patrice-dardoize.github.io/babel-assets",
-  "updatedAt": "2026-12-25T21:06:19.136Z",
+  "updatedAt": "2026-12-26T21:23:29.328Z",
   "categories": [
     {
       "id": "wallpapers",
       "name": "Wallpapers",
       "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
-      "itemCount": 13,
+      "itemCount": 14,
       "endpoint": "https://patrice-dardoize.github.io/babel-assets/api/en/categories/wallpapers.json"
     }
   ]
