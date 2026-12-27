@@ -15,7 +15,7 @@
     "en": "https://patrice-dardoize.github.io/babel-assets/api/en/categories.json",
     "fr": "https://patrice-dardoize.github.io/babel-assets/api/fr/categories.json"
   },
-  "updatedAt": "2026-12-26T21:29:12.235Z",
+  "updatedAt": "2026-12-27T11:59:27.308Z",
   "categories": [
     {
       "id": "wallpapers",
@@ -29,7 +29,7 @@
         "en": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho",
         "fr": "Fonds d'écran haute résolution partagés entre BabelHub, BabelFlickr et BabelEcho"
       },
-      "itemCount": 25,
+      "itemCount": 34,
       "endpoint": "https://patrice-dardoize.github.io/babel-assets/api/categories/wallpapers.json",
       "localizedEndpoints": {
         "en": "https://patrice-dardoize.github.io/babel-assets/api/en/categories/wallpapers.json",

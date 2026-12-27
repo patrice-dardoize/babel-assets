@@ -6,7 +6,7 @@
     "name": "Wallpapers",
     "description": "High-resolution wallpapers shared across BabelHub, BabelFlickr and BabelEcho"
   },
-  "updatedAt": "2026-12-26T21:29:12.235Z",
+  "updatedAt": "2026-12-27T11:59:27.308Z",
   "items": [
     {
       "id": "spring",
@@ -705,6 +705,258 @@
           "format": "webp",
           "sizeBytes": 20624,
           "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/lac-sainte-croix/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "gorges-verdon",
+      "name": "Verdon Gorge",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 934104,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/gorges-verdon/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 411462,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/gorges-verdon/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 37198,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/gorges-verdon/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "pont-d-arc",
+      "name": "Pont d'Arc (Ardèche)",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 777406,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/pont-d-arc/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 341766,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/pont-d-arc/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 31524,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/pont-d-arc/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "cascades-herisson",
+      "name": "Hérisson Waterfalls",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 1057902,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cascades-herisson/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 461638,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cascades-herisson/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 40368,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cascades-herisson/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "chaine-des-puys",
+      "name": "Chaîne des Puys",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 479490,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/chaine-des-puys/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 192814,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/chaine-des-puys/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 17426,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/chaine-des-puys/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "valensole",
+      "name": "Valensole Plateau",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 771432,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/valensole/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 324824,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/valensole/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 26980,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/valensole/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "ocres-roussillon",
+      "name": "Roussillon Ochre Cliffs",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 712718,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/ocres-roussillon/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 298542,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/ocres-roussillon/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 26896,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/ocres-roussillon/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "camargue",
+      "name": "Camargue",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 428752,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/camargue/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 171828,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/camargue/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 15030,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/camargue/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "fontainebleau",
+      "name": "Fontainebleau Forest",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 1320174,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/fontainebleau/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 602628,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/fontainebleau/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 48800,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/fontainebleau/thumbnail.webp"
+        }
+      }
+    },
+    {
+      "id": "cirque-mafate",
+      "name": "Cirque de Mafate (Réunion)",
+      "createdAt": "2026-12-27T11:59:27.308Z",
+      "dimensions": {
+        "4k": {
+          "width": 3840,
+          "height": 2160,
+          "format": "webp",
+          "sizeBytes": 590912,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cirque-mafate/4k.webp"
+        },
+        "fullhd": {
+          "width": 1920,
+          "height": 1080,
+          "format": "webp",
+          "sizeBytes": 237194,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cirque-mafate/fullhd.webp"
+        },
+        "thumbnail": {
+          "width": 480,
+          "height": 270,
+          "format": "webp",
+          "sizeBytes": 22228,
+          "url": "https://patrice-dardoize.github.io/babel-assets/assets/wallpapers/cirque-mafate/thumbnail.webp"
         }
       }
     }
